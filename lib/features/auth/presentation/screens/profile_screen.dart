@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rideapp/core/constants/app_constants.dart';
 import 'package:rideapp/core/l10n/generated/app_localizations.dart';
 import 'package:rideapp/features/auth/domain/entities/user_preferences.dart';
@@ -8,6 +9,7 @@ import 'package:rideapp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:rideapp/features/auth/presentation/bloc/auth_event.dart';
 import 'package:rideapp/features/auth/presentation/bloc/auth_state.dart';
 import 'package:rideapp/features/auth/presentation/cubit/locale_cubit.dart';
+import 'package:rideapp/features/workspaces/presentation/cubit/social_cubit.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -16,69 +18,21 @@ class ProfileScreen extends StatelessWidget {
     BuildContext context,
     UserProfileEntity profile,
   ) async {
-    final l10n = AppLocalizations.of(context);
-    final nameCtrl = TextEditingController(text: profile.displayName);
-    final ageCtrl = TextEditingController(text: profile.age?.toString() ?? '');
-    final locationCtrl = TextEditingController(text: profile.location ?? '');
-    final phoneCtrl = TextEditingController(text: profile.phone ?? '');
-
-    final saved = await showDialog<bool>(
+    final result = await showDialog<_EditProfileResult>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.profileEditTitle),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: nameCtrl,
-                decoration: InputDecoration(labelText: l10n.authFullNameLabel),
-              ),
-              TextField(
-                controller: ageCtrl,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'Age'),
-              ),
-              TextField(
-                controller: locationCtrl,
-                decoration: const InputDecoration(labelText: 'Location'),
-              ),
-              TextField(
-                controller: phoneCtrl,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(labelText: 'Phone'),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.commonCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.commonSave),
-          ),
-        ],
-      ),
+      builder: (_) => _EditProfileDialog(profile: profile),
     );
 
-    if (saved == true && context.mounted) {
+    if (result != null && context.mounted) {
       context.read<AuthBloc>().add(
             AuthProfileUpdateRequested(
-              displayName: nameCtrl.text.trim(),
-              age: int.tryParse(ageCtrl.text.trim()),
-              location: locationCtrl.text.trim(),
-              phone: phoneCtrl.text.trim(),
+              displayName: result.displayName,
+              age: result.age,
+              location: result.location,
+              phone: result.phone,
             ),
           );
     }
-
-    nameCtrl.dispose();
-    ageCtrl.dispose();
-    locationCtrl.dispose();
-    phoneCtrl.dispose();
   }
 
   void _updatePreferences(
@@ -218,60 +172,81 @@ class ProfileScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Card(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 14,
-                                  horizontal: 12,
-                                ),
-                                child: Column(
-                                  children: [
-                                    Text(
-                                      '${profile?.followingCount ?? 0}',
-                                      style: theme.textTheme.titleLarge
-                                          ?.copyWith(
-                                        fontWeight: FontWeight.bold,
+                      BlocBuilder<SocialCubit, SocialState>(
+                        builder: (context, socialState) {
+                          final followingCount = socialState.currentUid != null
+                              ? socialState.followingIds.length
+                              : (profile?.followingCount ?? 0);
+                          final followersCount = socialState.currentUid != null
+                              ? socialState.followerIds.length
+                              : (profile?.followersCount ?? 0);
+
+                          return Row(
+                            children: [
+                              Expanded(
+                                child: Card(
+                                  child: InkWell(
+                                    key: const Key('profile_following_card'),
+                                    borderRadius: BorderRadius.circular(12),
+                                    onTap: () => context.push('/community'),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 14,
+                                        horizontal: 12,
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Text(
+                                            '$followingCount',
+                                            style: theme.textTheme.titleLarge
+                                                ?.copyWith(
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          Text(
+                                            l10n.profileFollowing,
+                                            style: theme.textTheme.bodySmall,
+                                          ),
+                                        ],
                                       ),
                                     ),
-                                    Text(
-                                      l10n.profileFollowing,
-                                      style: theme.textTheme.bodySmall,
-                                    ),
-                                  ],
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Card(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 14,
-                                  horizontal: 12,
-                                ),
-                                child: Column(
-                                  children: [
-                                    Text(
-                                      '${profile?.followersCount ?? 0}',
-                                      style: theme.textTheme.titleLarge
-                                          ?.copyWith(
-                                        fontWeight: FontWeight.bold,
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Card(
+                                  child: InkWell(
+                                    key: const Key('profile_followers_card'),
+                                    borderRadius: BorderRadius.circular(12),
+                                    onTap: () => context.push('/community'),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 14,
+                                        horizontal: 12,
+                                      ),
+                                      child: Column(
+                                        children: [
+                                          Text(
+                                            '$followersCount',
+                                            style: theme.textTheme.titleLarge
+                                                ?.copyWith(
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          Text(
+                                            l10n.profileFollowers,
+                                            style: theme.textTheme.bodySmall,
+                                          ),
+                                        ],
                                       ),
                                     ),
-                                    Text(
-                                      l10n.profileFollowers,
-                                      style: theme.textTheme.bodySmall,
-                                    ),
-                                  ],
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
-                        ],
+                            ],
+                          );
+                        },
                       ),
                       const SizedBox(height: 12),
                       Card(
@@ -451,5 +426,105 @@ class ProfileScreen extends StatelessWidget {
       GpsPrivacy.cityOnly => l10n.privacyCityOnly,
       GpsPrivacy.stripped => l10n.privacyStripped,
     };
+  }
+}
+
+class _EditProfileResult {
+  const _EditProfileResult({
+    required this.displayName,
+    this.age,
+    this.location,
+    this.phone,
+  });
+
+  final String displayName;
+  final int? age;
+  final String? location;
+  final String? phone;
+}
+
+class _EditProfileDialog extends StatefulWidget {
+  const _EditProfileDialog({required this.profile});
+
+  final UserProfileEntity profile;
+
+  @override
+  State<_EditProfileDialog> createState() => _EditProfileDialogState();
+}
+
+class _EditProfileDialogState extends State<_EditProfileDialog> {
+  late final TextEditingController _nameCtrl;
+  late final TextEditingController _ageCtrl;
+  late final TextEditingController _locationCtrl;
+  late final TextEditingController _phoneCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameCtrl = TextEditingController(text: widget.profile.displayName);
+    _ageCtrl = TextEditingController(text: widget.profile.age?.toString() ?? '');
+    _locationCtrl = TextEditingController(text: widget.profile.location ?? '');
+    _phoneCtrl = TextEditingController(text: widget.profile.phone ?? '');
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _ageCtrl.dispose();
+    _locationCtrl.dispose();
+    _phoneCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return AlertDialog(
+      title: Text(l10n.profileEditTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _nameCtrl,
+              decoration: InputDecoration(labelText: l10n.authFullNameLabel),
+            ),
+            TextField(
+              controller: _ageCtrl,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: 'Age'),
+            ),
+            TextField(
+              controller: _locationCtrl,
+              decoration: const InputDecoration(labelText: 'Location'),
+            ),
+            TextField(
+              controller: _phoneCtrl,
+              keyboardType: TextInputType.phone,
+              decoration: const InputDecoration(labelText: 'Phone'),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.commonCancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(
+            context,
+            _EditProfileResult(
+              displayName: _nameCtrl.text.trim(),
+              age: int.tryParse(_ageCtrl.text.trim()),
+              location: _locationCtrl.text.trim(),
+              phone: _phoneCtrl.text.trim(),
+            ),
+          ),
+          child: Text(l10n.commonSave),
+        ),
+      ],
+    );
   }
 }

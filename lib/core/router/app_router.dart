@@ -8,6 +8,10 @@ import 'package:rideapp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:rideapp/features/auth/presentation/bloc/auth_state.dart';
 import 'package:rideapp/features/auth/presentation/screens/auth_screen.dart';
 import 'package:rideapp/features/auth/presentation/screens/profile_screen.dart';
+import 'package:rideapp/features/workspaces/presentation/screens/accept_invite_screen.dart';
+import 'package:rideapp/features/workspaces/presentation/screens/community_social_screen.dart';
+import 'package:rideapp/features/workspaces/presentation/screens/workspace_detail_screen.dart';
+import 'package:rideapp/features/workspaces/presentation/screens/workspace_selector_screen.dart';
 
 /// Bridges a [Stream] (such as [AuthBloc.stream]) into a [ChangeNotifier]
 /// for [GoRouter.refreshListenable].
@@ -64,6 +68,10 @@ GoRouter createAppRouter(AuthBloc authBloc) {
         builder: (context, state) => const AuthScreen(),
       ),
       GoRoute(
+        path: '/community',
+        builder: (context, state) => const CommunitySocialScreen(),
+      ),
+      GoRoute(
         path: '/attention-center',
         builder: (context, state) {
           final l10n = AppLocalizations.of(context);
@@ -83,15 +91,26 @@ GoRouter createAppRouter(AuthBloc authBloc) {
             routes: [
               GoRoute(
                 path: '/workspaces',
-                builder: (context, state) {
-                  final l10n = AppLocalizations.of(context);
-                  return ModulePlaceholderScreen(
-                    title: l10n.workspaceTitle,
-                    subtitle: l10n.workspacePlaceholderSubtitle,
-                    icon: Icons.workspaces,
-                    sprintBadge: 'Sprint 2',
-                  );
-                },
+                builder: (context, state) => const WorkspaceSelectorScreen(),
+                routes: [
+                  GoRoute(
+                    path: ':wsId',
+                    builder: (context, state) => WorkspaceDetailScreen(
+                      workspaceId: state.pathParameters['wsId']!,
+                    ),
+                    routes: [
+                      GoRoute(
+                        path: 'join',
+                        builder: (context, state) => AcceptInviteScreen(
+                          workspaceId: state.pathParameters['wsId']!,
+                          inviteId:
+                              state.uri.queryParameters['inviteId'] ?? '',
+                          token: state.uri.queryParameters['token'] ?? '',
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),

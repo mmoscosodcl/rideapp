@@ -6,12 +6,24 @@ import 'package:mocktail/mocktail.dart';
 import 'package:rideapp/features/auth/domain/entities/user_preferences.dart';
 import 'package:rideapp/features/auth/domain/entities/user_profile_entity.dart';
 import 'package:rideapp/features/auth/domain/repositories/auth_repository.dart';
+import 'package:rideapp/features/workspaces/domain/entities/public_profile_entity.dart';
+import 'package:rideapp/features/workspaces/domain/entities/workspace_entity.dart';
+import 'package:rideapp/features/workspaces/domain/entities/workspace_invite_entity.dart';
+import 'package:rideapp/features/workspaces/domain/entities/workspace_member_entity.dart';
+import 'package:rideapp/features/workspaces/domain/repositories/social_repository.dart';
+import 'package:rideapp/features/workspaces/domain/repositories/workspaces_repository.dart';
 import 'package:rideapp/main.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
+class MockWorkspacesRepository extends Mock implements WorkspacesRepository {}
+
+class MockSocialRepository extends Mock implements SocialRepository {}
+
 void main() {
-  late MockAuthRepository repository;
+  late MockAuthRepository authRepo;
+  late MockWorkspacesRepository workspacesRepo;
+  late MockSocialRepository socialRepo;
   late StreamController<AuthSession?> authController;
   late StreamController<UserProfileEntity?> profileController;
 
@@ -32,6 +44,17 @@ void main() {
     ),
   );
 
+  const personalWs = WorkspaceEntity(
+    id: 'ws-personal',
+    name: 'Personal',
+    type: WorkspaceType.personal,
+    ownerId: 'uid-widget',
+    memberIds: <String>['uid-widget'],
+    baseCurrency: 'USD',
+    createdBy: 'uid-widget',
+    updatedBy: 'uid-widget',
+  );
+
   setUpAll(() {
     registerFallbackValue(session);
     registerFallbackValue(profile);
@@ -39,27 +62,57 @@ void main() {
   });
 
   setUp(() {
-    repository = MockAuthRepository();
+    authRepo = MockAuthRepository();
+    workspacesRepo = MockWorkspacesRepository();
+    socialRepo = MockSocialRepository();
     authController = StreamController<AuthSession?>.broadcast();
     profileController = StreamController<UserProfileEntity?>.broadcast();
 
-    when(() => repository.authStateChanges)
+    when(() => authRepo.authStateChanges)
         .thenAnswer((_) => authController.stream);
-    when(() => repository.watchUserProfile('uid-widget'))
+    when(() => authRepo.watchUserProfile('uid-widget'))
         .thenAnswer((_) => profileController.stream);
     when(
-      () => repository.ensureUserProfile(
+      () => authRepo.ensureUserProfile(
         any(),
         fallbackDisplayName: any(named: 'fallbackDisplayName'),
         initialPreferences: any(named: 'initialPreferences'),
       ),
     ).thenAnswer((_) async {});
     when(
-      () => repository.updateUserPreferences(
+      () => authRepo.updateUserPreferences(
         currentProfile: any(named: 'currentProfile'),
         preferences: any(named: 'preferences'),
       ),
     ).thenAnswer((_) async {});
+
+    when(
+      () => workspacesRepo.ensureDefaultPersonalWorkspace(
+        uid: any(named: 'uid'),
+        displayName: any(named: 'displayName'),
+        baseCurrency: any(named: 'baseCurrency'),
+      ),
+    ).thenAnswer((_) async => personalWs);
+    when(() => workspacesRepo.watchWorkspaces(any()))
+        .thenAnswer((_) => Stream<List<WorkspaceEntity>>.value([personalWs]));
+    when(() => workspacesRepo.watchMembers(any()))
+        .thenAnswer((_) => Stream<List<WorkspaceMemberEntity>>.value(const []));
+    when(() => workspacesRepo.watchInvites(any()))
+        .thenAnswer((_) => Stream<List<WorkspaceInviteEntity>>.value(const []));
+
+    when(
+      () => socialRepo.syncPublicProfile(
+        uid: any(named: 'uid'),
+        displayName: any(named: 'displayName'),
+        photoUrl: any(named: 'photoUrl'),
+      ),
+    ).thenAnswer((_) async {});
+    when(() => socialRepo.watchPublicProfiles())
+        .thenAnswer((_) => Stream<List<PublicProfileEntity>>.value(const []));
+    when(() => socialRepo.watchFollowingIds(any()))
+        .thenAnswer((_) => Stream<Set<String>>.value(const <String>{}));
+    when(() => socialRepo.watchFollowerIds(any()))
+        .thenAnswer((_) => Stream<Set<String>>.value(const <String>{}));
   });
 
   tearDown(() async {
@@ -67,9 +120,17 @@ void main() {
     await profileController.close();
   });
 
+  Widget buildApp() {
+    return RideApp(
+      authRepository: authRepo,
+      workspacesRepository: workspacesRepo,
+      socialRepository: socialRepo,
+    );
+  }
+
   testWidgets('redirects unauthenticated user to /auth and toggles EN -> ES',
       (tester) async {
-    await tester.pumpWidget(RideApp(authRepository: repository));
+    await tester.pumpWidget(buildApp());
     authController.add(null);
     await tester.pumpAndSettle();
 
@@ -86,13 +147,14 @@ void main() {
   testWidgets(
       'routes authenticated user to Workspaces shell and switches Profile language to Spanish',
       (tester) async {
-    await tester.pumpWidget(RideApp(authRepository: repository));
+    await tester.pumpWidget(buildApp());
     authController.add(session);
     await tester.pump();
     profileController.add(profile);
     await tester.pumpAndSettle();
 
     expect(find.text('Workspaces'), findsWidgets);
+    expect(find.text('Personal'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('nav_profile')));
     await tester.pumpAndSettle();
@@ -109,7 +171,7 @@ void main() {
     expect(find.text('Preferencias'), findsOneWidget);
     expect(find.text('Idioma'), findsOneWidget);
     verify(
-      () => repository.updateUserPreferences(
+      () => authRepo.updateUserPreferences(
         currentProfile: profile,
         preferences: const UserPreferences(
           locale: 'es',

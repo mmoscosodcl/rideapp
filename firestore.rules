@@ -7,54 +7,102 @@ rules_version = '2';
 // This security rules file assumes the following data structures
 // for `rideapp` (project: `rideapp-mmoscoso`, database: `(default)`):
 //
-// Collection: users
-// Document ID: {userId} (matches Firebase Auth UID)
-// Fields (Blueprint Section 3 + backward-compatible profile fields):
-//   - uid: string (required, 1..128 chars, must equal {userId} and request.auth.uid, immutable once set)
-//   - email: string (required, 3..254 chars, valid email format) - user email (PII)
-//   - displayName: string (required, 1..100 chars) - user display name
-//   - photoUrl: string (optional, nullable, empty or http(s) URL <= 1000 chars) - avatar URL
-//   - fcmTokens: list<string> (optional, nullable, max 20 non-empty tokens, max 8192 total chars) - device push tokens (PII)
-//   - preferences: map (required, strictly contains ONLY the following 3 keys):
-//       - locale: string (required, enum: 'en' | 'es')
-//       - baseCurrency: string (required, 3 uppercase ASCII letters e.g. 'USD', 'CLP', 'EUR', 'ARS')
-//       - gpsPrivacyDefault: string (required, enum: 'exact' | 'cityOnly' | 'stripped')
-//   - followingCount: int (required, 0..10000000, == 0 on create, immutable by client on update)
-//   - followersCount: int (required, 0..10000000, == 0 on create, immutable by client on update)
-//   - age: int (optional, nullable, 1..150) - backward-compatible profile field
-//   - location: string (optional, nullable, 0..120 chars) - backward-compatible profile field (PII)
-//   - phone: string (optional, nullable, empty or 7..25 chars phone format) - backward-compatible profile field (PII)
-//   - createdAt: timestamp (required, recent on create, immutable on update)
-//   - updatedAt: timestamp (required, recent, monotonic non-decreasing)
-// Access:
-//   - Strictly owner-only (`request.auth.uid == userId`) for read, create, and update
-//     to prevent PII exposure. No role/admin fields are permitted.
-//   - `delete` is unconditionally denied (`allow delete: if false`) per Blueprint zero-hard-delete policy.
-//   - Legacy pre-Sprint-1 user docs missing `uid`, `preferences`, `followingCount`, or `followersCount`
-//     may populate them on update, with `uid == userId` and counters initialized strictly to `0`,
-//     after which `uid`, `followingCount`, and `followersCount` remain immutable by clients.
+// 1. Collection: users
+//    Document ID: {userId} (matches Firebase Auth UID)
+//    Fields (Blueprint Section 3 + backward-compatible profile fields):
+//      - uid: string (required, 1..128 chars, == {userId} & request.auth.uid, immutable once set)
+//      - email: string (required, 3..254 chars, valid email format) - PII
+//      - displayName: string (required, 1..100 chars)
+//      - photoUrl: string (optional, nullable, empty or http(s) URL <= 1000 chars)
+//      - fcmTokens: list<string> (optional, nullable, max 20 non-empty tokens, max 8192 total chars) - PII
+//      - preferences: map (required, strictly keys: locale, baseCurrency, gpsPrivacyDefault)
+//      - followingCount: int (required, 0..10000000, == 0 on create, immutable by client on update)
+//      - followersCount: int (required, 0..10000000, == 0 on create, immutable by client on update)
+//      - age: int (optional, nullable, 1..150)
+//      - location: string (optional, nullable, 0..120 chars) - PII
+//      - phone: string (optional, nullable, empty or 7..25 chars phone format) - PII
+//      - createdAt: timestamp (required, recent on create, immutable on update)
+//      - updatedAt: timestamp (required, recent, monotonic non-decreasing)
+//    Access: Strictly owner-only (`isOwner(userId)`) for read/create/update; delete denied.
 //
-// Collection: contents (legacy, to be replaced by workspaces/{wsId}/... in Sprint 2)
-// Document ID: {contentId} (auto-generated or client-provided ID)
-// Fields:
-//   - ownerId: string (required, 1..128 chars, must equal request.auth.uid on create, immutable on update)
-//   - title: string (required, 1..120 chars) - post title
-//   - subtitle: string (required, 0..200 chars) - post subtitle
-//   - date: string (required, 1..40 chars) - display date string (e.g. "May 9, 2025")
-//   - description: string (required, 0..2000 chars) - post description
-//   - imagePath: string (required, 1..500 chars, safe local asset path `assets/...` or http(s) URL without `..`)
-//   - like: bool (required) - owner's like/dislike indicator
-//   - comments: int (required, 0..1000000) - comment count
-//   - likes: int (required, 0..1000000) - like count
-//   - people: int (required, 0..1000000) - participant/people count
-//   - createdAt: timestamp (required, recent on create, immutable on update)
-//   - updatedAt: timestamp (required, recent, monotonic non-decreasing)
-// Access:
-//   - Any authenticated user can read (`get`/`list`) content documents.
-//   - Authenticated users can create documents only with `ownerId == request.auth.uid`.
-//   - Only the owner (`resource.data.ownerId == request.auth.uid`) can update or delete.
+//    1a. Subcollection: users/{userId}/following/{targetUid}
+//        Fields: targetUid (string 1..128, == targetUid != userId), createdAt (timestamp == request.time)
+//        Access: Owner read/create/delete; update denied.
 //
-// All other collections and subcollections are denied by default.
+//    1b. Subcollection: users/{userId}/followers/{followerUid}
+//        Fields: followerUid (string 1..128, == followerUid != userId), createdAt (timestamp == request.time)
+//        Access: Authenticated read (no PII); follower self-create/self-delete; update denied.
+//
+// 2. Collection: public_profiles
+//    Document ID: {userId} (matches Firebase Auth UID)
+//    Fields (strictly non-PII discovery directory):
+//      - uid: string (required, 1..128 chars, == {userId} & request.auth.uid, immutable)
+//      - displayName: string (required, 1..100 chars)
+//      - photoUrl: string (optional, nullable, empty or http(s) URL <= 1000 chars)
+//      - bio: string (optional, nullable, 0..200 chars)
+//      - updatedAt: timestamp (required, recent, monotonic non-decreasing)
+//    Access: Authenticated read; owner create/update; delete denied.
+//
+// 3. Collection: workspaces
+//    Document ID: {wsId}
+//    Fields:
+//      - id: string (required, 1..128 chars, == wsId, immutable)
+//      - name: string (required, 1..80 chars)
+//      - type: string (required, enum: 'personal' | 'family' | 'group')
+//      - ownerId: string (required, 1..128 chars, == request.auth.uid on create, immutable)
+//      - memberIds: list<string> (required, 1..100 non-empty UIDs, max 12800 total chars, includes ownerId)
+//      - baseCurrency: string (required, ISO 4217 uppercase ^[A-Z]{3}$)
+//      - activeEditors: map<uid, timestamp> (optional, nullable, max 100 entries; empty on create;
+//          mutable only via presence heartbeat for caller's own UID key)
+//      - Embedded operational fields: createdBy, createdAt, updatedBy, updatedAt,
+//          deletedBy, deletedAt, isDeleted, version (optimistic locking)
+//    Access: Member read (supports `where('memberIds', arrayContains: uid)`);
+//      authenticated create; owner/admin metadata update (soft-delete owner-only);
+//      member activeEditors presence heartbeat; server-verified invite self-join;
+//      non-owner self-leave; delete denied.
+//
+//    3a. Subcollection: workspaces/{wsId}/members/{memberUid}
+//        Fields: uid (== memberUid), displayName (1..100), role ('owner'|'admin'|'editor'|'viewer'),
+//          joinedAt (timestamp), invitedBy (1..128), inviteId (optional 1..128)
+//        Access: Member read; atomic owner bootstrap OR owner/admin add (non-owner) OR
+//          server-verified invite self-join; owner/admin role update (non-owner only);
+//          owner evict non-owner OR member self-leave.
+//
+//    3b. Subcollection: workspaces/{wsId}/invites/{inviteId}
+//        Fields: id (== inviteId), workspaceId (== wsId), email (optional valid email),
+//          token (16..256), role ('admin'|'editor'|'viewer'), expiresAt (timestamp <= +30d),
+//          acceptedAt (null | timestamp), acceptedBy (optional 1..128), createdBy, createdAt
+//        Access: Authenticated `get` (deep-link token lookup); owner/admin `list` & `create`;
+//          authenticated single-use acceptance update (`acceptedAt`, `acceptedBy` only); delete denied.
+//
+//    3c. Subcollection: workspaces/{wsId}/categories/{categoryId}
+//        Fields: id (== categoryId), workspaceId (optional == wsId), name (1..60), icon (1..64),
+//          colorHex (#RRGGBB or #AARRGGBB), type (optional enum), isDefault (optional bool),
+//          isArchived (optional bool), sortOrder (optional int 0..10000),
+//          createdBy, createdAt, updatedBy (optional), updatedAt (optional),
+//          isDeleted (optional bool), deletedBy (optional), deletedAt (optional), version (optional int)
+//        Access: Member read; owner/admin/editor create & update (+ owner bootstrap batch create); delete denied.
+//
+//    3d. Subcollections: workspaces/{wsId}/notes/{noteId}, expenses/{expenseId}, scores/{scoreId}
+//        Fields: Domain-validated fields + embedded operational metadata (audit, soft-delete, version).
+//        Access: Member read; owner/admin/editor create & update with optimistic locking; delete denied.
+//
+//    3e. Subcollection: workspaces/{wsId}/budgets/{budgetId}
+//        Fields: Domain-validated budget fields + embedded operational metadata.
+//        Access: Member read; owner/admin create & update with optimistic locking; delete denied.
+//
+//    3f. Subcollection: workspaces/{wsId}/settlements/{settlementId}
+//        Fields: Domain-validated settlement fields + embedded operational metadata.
+//        Access: Member read; owner/admin/editor create (append-only); update & delete denied.
+//
+//    3g. Subcollection: workspaces/{wsId}/audit_logs/{logId}
+//        Access: Owner/admin read; all client writes denied (Cloud Functions only).
+//
+// 4. Collection: public_scores
+//    Document ID: {scoreId}
+//    Access: Public read-only (`allow read: if true`); all client writes denied (Cloud Functions only).
+//
+// All other collections and subcollections (including legacy `contents`) are denied by default.
 //
 // ===============================================================
 
@@ -62,7 +110,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ===============================================================
-    // Helper Functions
+    // Core Identity & Primitive Helper Functions
     // ===============================================================
 
     // Check if the caller is authenticated (Email/Password, Google, or Anonymous)
@@ -73,11 +121,6 @@ service cloud.firestore {
     // Check if the authenticated caller owns the document path by UID
     function isOwner(userId) {
       return isAuthenticated() && request.auth.uid == userId;
-    }
-
-    // Check if the authenticated caller owns the existing content document
-    function isContentOwner() {
-      return isAuthenticated() && resource.data.ownerId == request.auth.uid;
     }
 
     // Verify ownership field matches authenticated UID on create
@@ -122,10 +165,25 @@ service cloud.firestore {
         isValidString(data[field], minLen, maxLen);
     }
 
+    // Validate ISO 4217 3-letter uppercase currency code
+    function isValidCurrency(currency) {
+      return currency is string &&
+        currency.size() == 3 &&
+        currency.matches("^[A-Z]{3}$");
+    }
+
     // Validate email format and RFC-compliant max length
     function isValidEmail(email) {
       return isValidString(email, 3, 254) &&
         email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // Validate optional (omitted, null, empty, or valid) email address
+    function isValidOptionalEmail(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string &&
+          (data[field].size() == 0 || isValidEmail(data[field])));
     }
 
     // Validate optional phone number (omitted, null, empty, or 7..25 chars phone characters)
@@ -139,20 +197,41 @@ service cloud.firestore {
               data[field].matches("^[+0-9() -]+$"))));
     }
 
-    // Validate optional integer within inclusive bounds
-    function isValidOptionalInt(data, field, minVal, maxVal) {
-      return !(field in data) ||
-        data[field] == null ||
-        (data[field] is int &&
-          data[field] >= minVal &&
-          data[field] <= maxVal);
-    }
-
     // Validate integer within inclusive bounds
     function isValidInt(value, minVal, maxVal) {
       return value is int &&
         value >= minVal &&
         value <= maxVal;
+    }
+
+    // Validate optional integer within inclusive bounds
+    function isValidOptionalInt(data, field, minVal, maxVal) {
+      return !(field in data) ||
+        data[field] == null ||
+        isValidInt(data[field], minVal, maxVal);
+    }
+
+    // Validate optional numeric value (int or float) within inclusive bounds
+    function isValidOptionalNumber(data, field, minVal, maxVal) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is number &&
+          data[field] >= minVal &&
+          data[field] <= maxVal);
+    }
+
+    // Validate optional boolean
+    function isValidOptionalBool(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        data[field] is bool;
+    }
+
+    // Validate optional timestamp
+    function isValidOptionalTimestamp(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        data[field] is timestamp;
     }
 
     // Validate URL format (http:// or https://)
@@ -170,16 +249,40 @@ service cloud.firestore {
             (data[field].size() <= maxLen && isValidUrl(data[field]))));
     }
 
-    // Validate optional list of non-empty FCM token strings (max 20 items, max 8192 total chars).
+    // Validate non-empty string list with item count and total character bounds.
     // Calling `.join('')` also enforces that every list element is strictly a `string`.
-    function isValidOptionalFcmTokens(data, field) {
+    function isValidStringList(listVal, minItems, maxItems, maxTotalChars) {
+      return listVal is list &&
+        listVal.size() >= minItems &&
+        listVal.size() <= maxItems &&
+        !('' in listVal) &&
+        listVal.join('').size() <= maxTotalChars;
+    }
+
+    // Validate optional (omitted or null) string list with bounds
+    function isValidOptionalStringList(data, field, maxItems, maxTotalChars) {
       return !(field in data) ||
         data[field] == null ||
-        (data[field] is list &&
-          data[field].size() <= 20 &&
-          !('' in data[field]) &&
-          data[field].join('').size() <= 8192);
+        isValidStringList(data[field], 0, maxItems, maxTotalChars);
     }
+
+    // Validate timestamp is recent (within the last 5 minutes and not in the future)
+    function isRecent(time) {
+      return time is timestamp &&
+        time > request.time - duration.value(5, 'm') &&
+        time <= request.time;
+    }
+
+    // Validate optional workspaceId matches enclosing {wsId} path segment
+    function isValidOptionalWorkspaceId(data, wsId) {
+      return !('workspaceId' in data) ||
+        data.workspaceId == null ||
+        (isValidString(data.workspaceId, 1, 128) && data.workspaceId == wsId);
+    }
+
+    // ===============================================================
+    // User Helpers
+    // ===============================================================
 
     // Validate required user preferences map with strict keys and enum/format constraints
     function isValidPreferences(prefs) {
@@ -188,9 +291,7 @@ service cloud.firestore {
         prefs.keys().hasAll(['locale', 'baseCurrency', 'gpsPrivacyDefault']) &&
         prefs.locale is string &&
         prefs.locale in ['en', 'es'] &&
-        prefs.baseCurrency is string &&
-        prefs.baseCurrency.size() == 3 &&
-        prefs.baseCurrency.matches("^[A-Z]{3}$") &&
+        isValidCurrency(prefs.baseCurrency) &&
         prefs.gpsPrivacyDefault is string &&
         prefs.gpsPrivacyDefault in ['exact', 'cityOnly', 'stripped'];
     }
@@ -204,18 +305,153 @@ service cloud.firestore {
           request.resource.data[field] == 0);
     }
 
-    // Validate safe local asset path or HTTP(S) image URL without path traversal
-    function isValidImagePath(path) {
-      return isValidString(path, 1, 500) &&
-        !path.matches(".*\\.\\..*") &&
-        (path.matches("^assets/[a-zA-Z0-9_./-]+$") || isValidUrl(path));
+    // ===============================================================
+    // Multi-Tenant Workspace RBAC & Embedded Metadata Helpers
+    // ===============================================================
+
+    function workspacePath(wsId) {
+      return /databases/$(database)/documents/workspaces/$(wsId);
     }
 
-    // Validate timestamp is recent (within the last 5 minutes and not in the future)
-    function isRecent(time) {
-      return time is timestamp &&
-        time > request.time - duration.value(5, 'm') &&
-        time <= request.time;
+    function memberPath(wsId, uid) {
+      return /databases/$(database)/documents/workspaces/$(wsId)/members/$(uid);
+    }
+
+    function invitePath(wsId, inviteId) {
+      return /databases/$(database)/documents/workspaces/$(wsId)/invites/$(inviteId);
+    }
+
+    function isWorkspaceMember(wsId) {
+      return isAuthenticated() && exists(memberPath(wsId, request.auth.uid));
+    }
+
+    function getMemberData(wsId) {
+      return get(memberPath(wsId, request.auth.uid)).data;
+    }
+
+    function hasWorkspaceRole(wsId, roles) {
+      return isWorkspaceMember(wsId) && getMemberData(wsId).role in roles;
+    }
+
+    // Validate embedded audit, soft-delete, and optimistic locking fields (both create & update)
+    function isValidEmbeddedFields(data) {
+      return hasRequiredFields([
+          'createdBy',
+          'createdAt',
+          'updatedBy',
+          'updatedAt',
+          'isDeleted',
+          'version'
+        ]) &&
+        isValidString(data.createdBy, 1, 128) &&
+        data.createdAt is timestamp &&
+        isValidString(data.updatedBy, 1, 128) &&
+        data.updatedAt is timestamp &&
+        data.isDeleted is bool &&
+        isValidInt(data.version, 1, 1000000000) &&
+        ((!data.isDeleted &&
+            (!('deletedBy' in data) || data.deletedBy == null) &&
+            (!('deletedAt' in data) || data.deletedAt == null)) ||
+          (data.isDeleted &&
+            'deletedBy' in data &&
+            isValidString(data.deletedBy, 1, 128) &&
+            'deletedAt' in data &&
+            data.deletedAt is timestamp));
+    }
+
+    // Validate embedded operational fields on create
+    function isValidEmbeddedCreate() {
+      return request.resource.data.createdBy == request.auth.uid &&
+        request.resource.data.updatedBy == request.auth.uid &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time &&
+        request.resource.data.version == 1 &&
+        request.resource.data.isDeleted == false &&
+        (!('deletedBy' in request.resource.data) || request.resource.data.deletedBy == null) &&
+        (!('deletedAt' in request.resource.data) || request.resource.data.deletedAt == null);
+    }
+
+    // Validate soft-delete metadata transitions on update
+    function isValidSoftDeleteTransition() {
+      return (!resource.data.isDeleted && !request.resource.data.isDeleted) ||
+        (!resource.data.isDeleted &&
+          request.resource.data.isDeleted &&
+          request.resource.data.deletedBy == request.auth.uid &&
+          request.resource.data.deletedAt == request.time) ||
+        (resource.data.isDeleted && !request.resource.data.isDeleted) ||
+        (resource.data.isDeleted &&
+          request.resource.data.isDeleted &&
+          request.resource.data.deletedBy == resource.data.deletedBy &&
+          request.resource.data.deletedAt == resource.data.deletedAt);
+    }
+
+    // Validate embedded operational fields & optimistic locking on update
+    function isValidEmbeddedUpdate() {
+      return request.resource.data.updatedBy == request.auth.uid &&
+        request.resource.data.updatedAt == request.time &&
+        request.resource.data.version == resource.data.version + 1 &&
+        request.resource.data.createdBy == resource.data.createdBy &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        isValidSoftDeleteTransition();
+    }
+
+    // Validate workspace presence heartbeat: only caller's own UID key in `activeEditors` may change
+    function isValidPresenceHeartbeat() {
+      let uid = request.auth.uid;
+      let nextEditors = request.resource.data.activeEditors;
+      let hadEditorsMap = 'activeEditors' in resource.data && resource.data.activeEditors is map;
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['activeEditors']) &&
+        nextEditors is map &&
+        nextEditors.size() <= 100 &&
+        ((hadEditorsMap &&
+            nextEditors.diff(resource.data.activeEditors).affectedKeys().hasOnly([uid]) &&
+            (!(uid in nextEditors) || isRecent(nextEditors[uid]))) ||
+          (!hadEditorsMap &&
+            nextEditors.keys().hasOnly([uid]) &&
+            uid in nextEditors &&
+            isRecent(nextEditors[uid])));
+    }
+
+    // Validate atomic invite self-join on workspaces/{wsId} (`memberIds` adds ONLY caller's UID)
+    function isValidWorkspaceInviteJoin(wsId) {
+      let uid = request.auth.uid;
+      return resource.data.isDeleted == false &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds']) &&
+        !(uid in resource.data.memberIds) &&
+        uid in request.resource.data.memberIds &&
+        request.resource.data.memberIds.size() == resource.data.memberIds.size() + 1 &&
+        request.resource.data.memberIds.hasAll(resource.data.memberIds) &&
+        !exists(memberPath(wsId, uid)) &&
+        existsAfter(memberPath(wsId, uid)) &&
+        getAfter(memberPath(wsId, uid)).data.uid == uid;
+    }
+
+    // Validate atomic non-owner self-leave on workspaces/{wsId} (`memberIds` removes ONLY caller's UID)
+    function isValidWorkspaceSelfLeave(wsId) {
+      let uid = request.auth.uid;
+      return isWorkspaceMember(wsId) &&
+        uid != resource.data.ownerId &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds']) &&
+        uid in resource.data.memberIds &&
+        !(uid in request.resource.data.memberIds) &&
+        request.resource.data.memberIds.size() == resource.data.memberIds.size() - 1 &&
+        resource.data.memberIds.hasAll(request.resource.data.memberIds) &&
+        request.resource.data.memberIds.toSet().size() == request.resource.data.memberIds.size() &&
+        !existsAfter(memberPath(wsId, uid));
+    }
+
+    // Validate atomic invite acceptance on workspaces/{wsId}/members/{memberUid}
+    function isValidInviteSelfJoin(wsId, inviteId) {
+      let invBefore = get(invitePath(wsId, inviteId)).data;
+      let invAfter = getAfter(invitePath(wsId, inviteId)).data;
+      return request.resource.data.role in ['admin', 'editor', 'viewer'] &&
+        invBefore.workspaceId == wsId &&
+        invBefore.acceptedAt == null &&
+        invBefore.expiresAt > request.time &&
+        invBefore.role == request.resource.data.role &&
+        request.resource.data.invitedBy == invBefore.createdBy &&
+        invAfter.acceptedAt == request.time &&
+        invAfter.acceptedBy == request.auth.uid;
     }
 
     // ===============================================================
@@ -256,7 +492,7 @@ service cloud.firestore {
         isValidEmail(data.email) &&
         isValidString(data.displayName, 1, 100) &&
         isValidOptionalUrl(data, 'photoUrl', 1000) &&
-        isValidOptionalFcmTokens(data, 'fcmTokens') &&
+        isValidOptionalStringList(data, 'fcmTokens', 20, 8192) &&
         isValidPreferences(data.preferences) &&
         isValidInt(data.followingCount, 0, 10000000) &&
         isValidInt(data.followersCount, 0, 10000000) &&
@@ -267,55 +503,504 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
-    // Strict schema & type validation for `contents/{contentId}`
-    function isValidContent(data) {
+    // Strict schema & type validation for `users/{userId}/following/{targetUid}`
+    function isValidFollowingEdge(data, userId, targetUid) {
+      return hasOnlyAllowedFields(['targetUid', 'createdAt']) &&
+        hasRequiredFields(['targetUid', 'createdAt']) &&
+        isValidString(data.targetUid, 1, 128) &&
+        data.targetUid == targetUid &&
+        targetUid != userId &&
+        data.createdAt is timestamp;
+    }
+
+    // Strict schema & type validation for `users/{userId}/followers/{followerUid}`
+    function isValidFollowerEdge(data, userId, followerUid) {
+      return hasOnlyAllowedFields(['followerUid', 'createdAt']) &&
+        hasRequiredFields(['followerUid', 'createdAt']) &&
+        isValidString(data.followerUid, 1, 128) &&
+        data.followerUid == followerUid &&
+        followerUid != userId &&
+        data.createdAt is timestamp;
+    }
+
+    // Strict schema & type validation for `public_profiles/{userId}` (non-PII directory)
+    function isValidPublicProfile(data, userId) {
       return hasOnlyAllowedFields([
-          'ownerId',
-          'title',
-          'subtitle',
-          'date',
-          'description',
-          'imagePath',
-          'like',
-          'comments',
-          'likes',
-          'people',
-          'createdAt',
+          'uid',
+          'displayName',
+          'photoUrl',
+          'bio',
           'updatedAt'
         ]) &&
         hasRequiredFields([
-          'ownerId',
-          'title',
-          'subtitle',
-          'date',
-          'description',
-          'imagePath',
-          'like',
-          'comments',
-          'likes',
-          'people',
-          'createdAt',
+          'uid',
+          'displayName',
           'updatedAt'
         ]) &&
-        isValidString(data.ownerId, 1, 128) &&
-        isValidString(data.title, 1, 120) &&
-        isValidString(data.subtitle, 0, 200) &&
-        isValidString(data.date, 1, 40) &&
-        isValidString(data.description, 0, 2000) &&
-        isValidImagePath(data.imagePath) &&
-        data.like is bool &&
-        isValidInt(data.comments, 0, 1000000) &&
-        isValidInt(data.likes, 0, 1000000) &&
-        isValidInt(data.people, 0, 1000000) &&
-        data.createdAt is timestamp &&
+        isValidString(data.uid, 1, 128) &&
+        data.uid == userId &&
+        data.uid == request.auth.uid &&
+        isValidString(data.displayName, 1, 100) &&
+        isValidOptionalUrl(data, 'photoUrl', 1000) &&
+        isValidOptionalString(data, 'bio', 0, 200) &&
         data.updatedAt is timestamp;
+    }
+
+    // Strict schema & type validation for `workspaces/{wsId}`
+    function isValidWorkspace(data, wsId) {
+      return hasOnlyAllowedFields([
+          'id',
+          'name',
+          'type',
+          'ownerId',
+          'memberIds',
+          'baseCurrency',
+          'activeEditors',
+          'createdBy',
+          'createdAt',
+          'updatedBy',
+          'updatedAt',
+          'deletedBy',
+          'deletedAt',
+          'isDeleted',
+          'version'
+        ]) &&
+        hasRequiredFields([
+          'id',
+          'name',
+          'type',
+          'ownerId',
+          'memberIds',
+          'baseCurrency',
+          'createdBy',
+          'createdAt',
+          'updatedBy',
+          'updatedAt',
+          'isDeleted',
+          'version'
+        ]) &&
+        isValidString(data.id, 1, 128) &&
+        data.id == wsId &&
+        isValidString(data.name, 1, 80) &&
+        data.type is string &&
+        data.type in ['personal', 'family', 'group'] &&
+        isValidString(data.ownerId, 1, 128) &&
+        isValidStringList(data.memberIds, 1, 100, 12800) &&
+        data.ownerId in data.memberIds &&
+        isValidCurrency(data.baseCurrency) &&
+        (!('activeEditors' in data) ||
+          data.activeEditors == null ||
+          (data.activeEditors is map && data.activeEditors.size() <= 100)) &&
+        isValidEmbeddedFields(data);
+    }
+
+    // Strict schema & type validation for `workspaces/{wsId}/members/{memberUid}`
+    function isValidMember(data, memberUid) {
+      return hasOnlyAllowedFields([
+          'uid',
+          'displayName',
+          'role',
+          'joinedAt',
+          'invitedBy',
+          'inviteId'
+        ]) &&
+        hasRequiredFields([
+          'uid',
+          'displayName',
+          'role',
+          'joinedAt',
+          'invitedBy'
+        ]) &&
+        isValidString(data.uid, 1, 128) &&
+        data.uid == memberUid &&
+        isValidString(data.displayName, 1, 100) &&
+        data.role is string &&
+        data.role in ['owner', 'admin', 'editor', 'viewer'] &&
+        data.joinedAt is timestamp &&
+        isValidString(data.invitedBy, 1, 128) &&
+        isValidOptionalString(data, 'inviteId', 1, 128);
+    }
+
+    // Strict schema & type validation for `workspaces/{wsId}/invites/{inviteId}`
+    function isValidInvite(data, wsId, inviteId) {
+      return hasOnlyAllowedFields([
+          'id',
+          'workspaceId',
+          'email',
+          'token',
+          'role',
+          'expiresAt',
+          'acceptedAt',
+          'acceptedBy',
+          'createdBy',
+          'createdAt'
+        ]) &&
+        hasRequiredFields([
+          'id',
+          'workspaceId',
+          'token',
+          'role',
+          'expiresAt',
+          'acceptedAt',
+          'createdBy',
+          'createdAt'
+        ]) &&
+        isValidString(data.id, 1, 128) &&
+        data.id == inviteId &&
+        isValidString(data.workspaceId, 1, 128) &&
+        data.workspaceId == wsId &&
+        isValidOptionalEmail(data, 'email') &&
+        isValidString(data.token, 16, 256) &&
+        data.role is string &&
+        data.role in ['admin', 'editor', 'viewer'] &&
+        data.expiresAt is timestamp &&
+        (data.acceptedAt == null || data.acceptedAt is timestamp) &&
+        isValidOptionalString(data, 'acceptedBy', 1, 128) &&
+        isValidString(data.createdBy, 1, 128) &&
+        data.createdAt is timestamp;
+    }
+
+    // Strict schema & type validation for `workspaces/{wsId}/categories/{categoryId}`
+    function isValidCategory(data, wsId, categoryId) {
+      return hasOnlyAllowedFields([
+          'id',
+          'workspaceId',
+          'name',
+          'icon',
+          'colorHex',
+          'type',
+          'isDefault',
+          'isArchived',
+          'sortOrder',
+          'createdBy',
+          'createdAt',
+          'updatedBy',
+          'updatedAt',
+          'deletedBy',
+          'deletedAt',
+          'isDeleted',
+          'version'
+        ]) &&
+        hasRequiredFields([
+          'id',
+          'name',
+          'icon',
+          'colorHex',
+          'createdBy',
+          'createdAt'
+        ]) &&
+        isValidString(data.id, 1, 128) &&
+        data.id == categoryId &&
+        isValidOptionalWorkspaceId(data, wsId) &&
+        isValidString(data.name, 1, 60) &&
+        isValidString(data.icon, 1, 64) &&
+        data.colorHex is string &&
+        data.colorHex.matches("^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$") &&
+        (!('type' in data) ||
+          data.type == null ||
+          (data.type is string && data.type in ['expense', 'note', 'score', 'general'])) &&
+        isValidOptionalBool(data, 'isDefault') &&
+        isValidOptionalBool(data, 'isArchived') &&
+        isValidOptionalInt(data, 'sortOrder', 0, 10000) &&
+        isValidString(data.createdBy, 1, 128) &&
+        data.createdAt is timestamp &&
+        isValidOptionalString(data, 'updatedBy', 1, 128) &&
+        isValidOptionalTimestamp(data, 'updatedAt') &&
+        isValidOptionalString(data, 'deletedBy', 1, 128) &&
+        isValidOptionalTimestamp(data, 'deletedAt') &&
+        isValidOptionalBool(data, 'isDeleted') &&
+        isValidOptionalInt(data, 'version', 1, 1000000000);
+    }
+
+    // Strict schema & type validation for `workspaces/{wsId}/notes/{noteId}`
+    function isValidNote(data, wsId, noteId) {
+      return hasOnlyAllowedFields([
+          'id',
+          'workspaceId',
+          'title',
+          'body',
+          'categoryId',
+          'tags',
+          'mediaUrls',
+          'locationName',
+          'latitude',
+          'longitude',
+          'gpsPrivacy',
+          'isPinned',
+          'createdBy',
+          'createdAt',
+          'updatedBy',
+          'updatedAt',
+          'deletedBy',
+          'deletedAt',
+          'isDeleted',
+          'version'
+        ]) &&
+        hasRequiredFields([
+          'id',
+          'title',
+          'body',
+          'createdBy',
+          'createdAt',
+          'updatedBy',
+          'updatedAt',
+          'isDeleted',
+          'version'
+        ]) &&
+        isValidString(data.id, 1, 128) &&
+        data.id == noteId &&
+        isValidOptionalWorkspaceId(data, wsId) &&
+        isValidString(data.title, 1, 200) &&
+        isValidString(data.body, 0, 20000) &&
+        isValidOptionalString(data, 'categoryId', 1, 128) &&
+        isValidOptionalStringList(data, 'tags', 20, 600) &&
+        isValidOptionalStringList(data, 'mediaUrls', 20, 20000) &&
+        isValidOptionalString(data, 'locationName', 0, 160) &&
+        isValidOptionalNumber(data, 'latitude', -90, 90) &&
+        isValidOptionalNumber(data, 'longitude', -180, 180) &&
+        (!('gpsPrivacy' in data) ||
+          data.gpsPrivacy == null ||
+          (data.gpsPrivacy is string && data.gpsPrivacy in ['exact', 'cityOnly', 'stripped'])) &&
+        isValidOptionalBool(data, 'isPinned') &&
+        isValidEmbeddedFields(data);
+    }
+
+    // Strict schema & type validation for `workspaces/{wsId}/expenses/{expenseId}`
+    function isValidExpense(data, wsId, expenseId) {
+      return hasOnlyAllowedFields([
+          'id',
+          'workspaceId',
+          'title',
+          'description',
+          'amountMinor',
+          'currency',
+          'exchangeRate',
+          'baseAmountMinor',
+          'categoryId',
+          'paidBy',
+          'splitType',
+          'splits',
+          'expenseDate',
+          'receiptUrl',
+          'createdBy',
+          'createdAt',
+          'updatedBy',
+          'updatedAt',
+          'deletedBy',
+          'deletedAt',
+          'isDeleted',
+          'version'
+        ]) &&
+        hasRequiredFields([
+          'id',
+          'title',
+          'amountMinor',
+          'currency',
+          'paidBy',
+          'expenseDate',
+          'createdBy',
+          'createdAt',
+          'updatedBy',
+          'updatedAt',
+          'isDeleted',
+          'version'
+        ]) &&
+        isValidString(data.id, 1, 128) &&
+        data.id == expenseId &&
+        isValidOptionalWorkspaceId(data, wsId) &&
+        isValidString(data.title, 1, 160) &&
+        isValidOptionalString(data, 'description', 0, 1000) &&
+        isValidInt(data.amountMinor, 1, 100000000000) &&
+        isValidCurrency(data.currency) &&
+        isValidOptionalNumber(data, 'exchangeRate', 0.000001, 1000000) &&
+        isValidOptionalInt(data, 'baseAmountMinor', 1, 100000000000) &&
+        isValidOptionalString(data, 'categoryId', 1, 128) &&
+        isValidString(data.paidBy, 1, 128) &&
+        (!('splitType' in data) ||
+          data.splitType == null ||
+          (data.splitType is string && data.splitType in ['equal', 'exact', 'percentage', 'shares'])) &&
+        (!('splits' in data) ||
+          data.splits == null ||
+          (data.splits is map &&
+            data.splits.size() <= 100 &&
+            data.splits.keys().join('').size() <= 12800)) &&
+        data.expenseDate is timestamp &&
+        isValidOptionalUrl(data, 'receiptUrl', 1000) &&
+        isValidEmbeddedFields(data);
+    }
+
+    // Strict schema & type validation for `workspaces/{wsId}/scores/{scoreId}`
+    function isValidScore(data, wsId, scoreId) {
+      return hasOnlyAllowedFields([
+          'id',
+          'workspaceId',
+          'title',
+          'venueName',
+          'categoryId',
+          'rating',
+          'maxRating',
+          'review',
+          'tags',
+          'mediaUrls',
+          'locationName',
+          'latitude',
+          'longitude',
+          'gpsPrivacy',
+          'isPublic',
+          'visitedAt',
+          'createdBy',
+          'createdAt',
+          'updatedBy',
+          'updatedAt',
+          'deletedBy',
+          'deletedAt',
+          'isDeleted',
+          'version'
+        ]) &&
+        hasRequiredFields([
+          'id',
+          'title',
+          'rating',
+          'createdBy',
+          'createdAt',
+          'updatedBy',
+          'updatedAt',
+          'isDeleted',
+          'version'
+        ]) &&
+        isValidString(data.id, 1, 128) &&
+        data.id == scoreId &&
+        isValidOptionalWorkspaceId(data, wsId) &&
+        isValidString(data.title, 1, 160) &&
+        isValidOptionalString(data, 'venueName', 0, 160) &&
+        isValidOptionalString(data, 'categoryId', 1, 128) &&
+        data.rating is number &&
+        data.rating >= 0 &&
+        data.rating <= 100 &&
+        (!('maxRating' in data) ||
+          data.maxRating == null ||
+          (data.maxRating is number &&
+            data.maxRating > 0 &&
+            data.maxRating <= 100 &&
+            data.rating <= data.maxRating)) &&
+        isValidOptionalString(data, 'review', 0, 5000) &&
+        isValidOptionalStringList(data, 'tags', 20, 600) &&
+        isValidOptionalStringList(data, 'mediaUrls', 20, 20000) &&
+        isValidOptionalString(data, 'locationName', 0, 160) &&
+        isValidOptionalNumber(data, 'latitude', -90, 90) &&
+        isValidOptionalNumber(data, 'longitude', -180, 180) &&
+        (!('gpsPrivacy' in data) ||
+          data.gpsPrivacy == null ||
+          (data.gpsPrivacy is string && data.gpsPrivacy in ['exact', 'cityOnly', 'stripped'])) &&
+        isValidOptionalBool(data, 'isPublic') &&
+        isValidOptionalTimestamp(data, 'visitedAt') &&
+        isValidEmbeddedFields(data);
+    }
+
+    // Strict schema & type validation for `workspaces/{wsId}/budgets/{budgetId}`
+    function isValidBudget(data, wsId, budgetId) {
+      return hasOnlyAllowedFields([
+          'id',
+          'workspaceId',
+          'name',
+          'categoryId',
+          'limitMinor',
+          'currency',
+          'period',
+          'startDate',
+          'endDate',
+          'alertThresholdPercent',
+          'createdBy',
+          'createdAt',
+          'updatedBy',
+          'updatedAt',
+          'deletedBy',
+          'deletedAt',
+          'isDeleted',
+          'version'
+        ]) &&
+        hasRequiredFields([
+          'id',
+          'name',
+          'limitMinor',
+          'currency',
+          'period',
+          'createdBy',
+          'createdAt',
+          'updatedBy',
+          'updatedAt',
+          'isDeleted',
+          'version'
+        ]) &&
+        isValidString(data.id, 1, 128) &&
+        data.id == budgetId &&
+        isValidOptionalWorkspaceId(data, wsId) &&
+        isValidString(data.name, 1, 120) &&
+        isValidOptionalString(data, 'categoryId', 1, 128) &&
+        isValidInt(data.limitMinor, 1, 100000000000) &&
+        isValidCurrency(data.currency) &&
+        data.period is string &&
+        data.period in ['weekly', 'monthly', 'yearly', 'trip', 'custom'] &&
+        isValidOptionalTimestamp(data, 'startDate') &&
+        isValidOptionalTimestamp(data, 'endDate') &&
+        (!('startDate' in data && data.startDate != null && 'endDate' in data && data.endDate != null) ||
+          data.endDate >= data.startDate) &&
+        isValidOptionalInt(data, 'alertThresholdPercent', 1, 100) &&
+        isValidEmbeddedFields(data);
+    }
+
+    // Strict schema & type validation for `workspaces/{wsId}/settlements/{settlementId}`
+    function isValidSettlement(data, wsId, settlementId) {
+      return hasOnlyAllowedFields([
+          'id',
+          'workspaceId',
+          'fromUid',
+          'toUid',
+          'amountMinor',
+          'currency',
+          'note',
+          'settledAt',
+          'createdBy',
+          'createdAt',
+          'updatedBy',
+          'updatedAt',
+          'deletedBy',
+          'deletedAt',
+          'isDeleted',
+          'version'
+        ]) &&
+        hasRequiredFields([
+          'id',
+          'fromUid',
+          'toUid',
+          'amountMinor',
+          'currency',
+          'settledAt',
+          'createdBy',
+          'createdAt',
+          'updatedBy',
+          'updatedAt',
+          'isDeleted',
+          'version'
+        ]) &&
+        isValidString(data.id, 1, 128) &&
+        data.id == settlementId &&
+        isValidOptionalWorkspaceId(data, wsId) &&
+        isValidString(data.fromUid, 1, 128) &&
+        isValidString(data.toUid, 1, 128) &&
+        data.toUid != data.fromUid &&
+        isValidInt(data.amountMinor, 1, 100000000000) &&
+        isValidCurrency(data.currency) &&
+        isValidOptionalString(data, 'note', 0, 500) &&
+        data.settledAt is timestamp &&
+        isValidEmbeddedFields(data);
     }
 
     // ===============================================================
     // Collection Rules
     // ===============================================================
 
-    // User profiles (contains PII: email, phone, location, fcmTokens) - strictly owner-only.
+    // 1. User profiles (contains PII: email, phone, location, fcmTokens) - strictly owner-only.
     // Hard deletes are forbidden per Blueprint zero-hard-delete policy.
     match /users/{userId} {
       allow read: if isOwner(userId);
@@ -339,27 +1024,264 @@ service cloud.firestore {
         request.resource.data.updatedAt >= resource.data.updatedAt;
 
       allow delete: if false;
+
+      // Social Graph: outbound follow ledger (owner-private)
+      match /following/{targetUid} {
+        allow read: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidFollowingEdge(request.resource.data, userId, targetUid) &&
+          request.resource.data.createdAt == request.time;
+
+        allow update: if false;
+
+        allow delete: if isOwner(userId);
+      }
+
+      // Social Graph: inbound follower ledger (non-PII; follower self-managed)
+      match /followers/{followerUid} {
+        allow read: if isAuthenticated();
+
+        allow create: if isAuthenticated() &&
+          request.auth.uid == followerUid &&
+          isValidFollowerEdge(request.resource.data, userId, followerUid) &&
+          request.resource.data.createdAt == request.time;
+
+        allow update: if false;
+
+        allow delete: if isAuthenticated() && request.auth.uid == followerUid;
+      }
     }
 
-    // Content posts - authenticated read, owner-scoped create/update/delete
-    match /contents/{contentId} {
+    // 2. Non-PII public profile directory for Social Graph discovery
+    match /public_profiles/{userId} {
       allow read: if isAuthenticated();
 
-      allow create: if isAuthenticated() &&
-        isValidContent(request.resource.data) &&
-        uidUnchanged('ownerId') &&
-        isRecent(request.resource.data.createdAt) &&
-        isRecent(request.resource.data.updatedAt) &&
-        request.resource.data.updatedAt >= request.resource.data.createdAt;
+      allow create: if isOwner(userId) &&
+        isValidPublicProfile(request.resource.data, userId) &&
+        uidUnchanged('uid') &&
+        isRecent(request.resource.data.updatedAt);
 
-      allow update: if isContentOwner() &&
-        isValidContent(request.resource.data) &&
-        uidNotModified('ownerId') &&
-        areImmutableFieldsUnchanged(['ownerId', 'createdAt']) &&
+      allow update: if isOwner(userId) &&
+        isValidPublicProfile(request.resource.data, userId) &&
+        uidNotModified('uid') &&
+        areImmutableFieldsUnchanged(['uid']) &&
         isRecent(request.resource.data.updatedAt) &&
         request.resource.data.updatedAt >= resource.data.updatedAt;
 
-      allow delete: if isContentOwner();
+      allow delete: if false;
+    }
+
+    // 3. Multi-tenant workspaces and nested operational subcollections
+    match /workspaces/{wsId} {
+      // Supports fast `where('memberIds', arrayContains: uid)` list queries and member doc reads
+      allow read: if isAuthenticated() &&
+        (request.auth.uid in resource.data.memberIds || isWorkspaceMember(wsId));
+
+      allow create: if isAuthenticated() &&
+        isValidWorkspace(request.resource.data, wsId) &&
+        uidUnchanged('ownerId') &&
+        request.auth.uid in request.resource.data.memberIds &&
+        request.resource.data.memberIds.size() == 1 &&
+        (!('activeEditors' in request.resource.data) ||
+          request.resource.data.activeEditors == null ||
+          request.resource.data.activeEditors.size() == 0) &&
+        isValidEmbeddedCreate();
+
+      allow update: if isAuthenticated() &&
+        isValidWorkspace(request.resource.data, wsId) &&
+        (
+          // (a) Owner/Admin metadata update (soft-delete state toggle restricted strictly to owner)
+          (hasWorkspaceRole(wsId, ['owner', 'admin']) &&
+            areImmutableFieldsUnchanged(['id', 'ownerId', 'createdBy', 'createdAt', 'activeEditors']) &&
+            isValidEmbeddedUpdate() &&
+            (request.resource.data.isDeleted == resource.data.isDeleted ||
+              hasWorkspaceRole(wsId, ['owner']))) ||
+          // (b) Active presence heartbeat (member updates ONLY their own UID key in `activeEditors`)
+          (isWorkspaceMember(wsId) && isValidPresenceHeartbeat()) ||
+          // (c) Atomic invite acceptance (joiner adds ONLY themselves to `memberIds`)
+          isValidWorkspaceInviteJoin(wsId) ||
+          // (d) Atomic non-owner self-leave (member removes ONLY themselves from `memberIds`)
+          isValidWorkspaceSelfLeave(wsId)
+        );
+
+      allow delete: if false;
+
+      // 3a. Workspace membership & RBAC roles
+      match /members/{memberUid} {
+        allow read: if isWorkspaceMember(wsId);
+
+        allow create: if isAuthenticated() &&
+          isValidMember(request.resource.data, memberUid) &&
+          isRecent(request.resource.data.joinedAt) &&
+          (
+            // Initial owner bootstrap in atomic WriteBatch with workspace creation
+            (memberUid == request.auth.uid &&
+              request.resource.data.role == 'owner' &&
+              request.resource.data.invitedBy == request.auth.uid &&
+              existsAfter(workspacePath(wsId)) &&
+              getAfter(workspacePath(wsId)).data.ownerId == request.auth.uid) ||
+            // Owner/Admin adding a non-owner member directly
+            (hasWorkspaceRole(wsId, ['owner', 'admin']) &&
+              request.resource.data.role != 'owner' &&
+              request.resource.data.invitedBy == request.auth.uid) ||
+            // Server-verified invite self-join in atomic WriteBatch
+            (memberUid == request.auth.uid &&
+              'inviteId' in request.resource.data &&
+              isValidString(request.resource.data.inviteId, 1, 128) &&
+              exists(invitePath(wsId, request.resource.data.inviteId)) &&
+              isValidInviteSelfJoin(wsId, request.resource.data.inviteId))
+          );
+
+        allow update: if hasWorkspaceRole(wsId, ['owner', 'admin']) &&
+          isValidMember(request.resource.data, memberUid) &&
+          areImmutableFieldsUnchanged(['uid', 'joinedAt', 'invitedBy', 'inviteId']) &&
+          resource.data.role != 'owner' &&
+          request.resource.data.role != 'owner';
+
+        allow delete: if (hasWorkspaceRole(wsId, ['owner']) && resource.data.role != 'owner') ||
+          (isOwner(memberUid) && resource.data.role != 'owner');
+      }
+
+      // 3b. Workspace invite tokens (deep-link get allowed; list restricted to owner/admin)
+      match /invites/{inviteId} {
+        allow get: if isAuthenticated();
+        allow list: if hasWorkspaceRole(wsId, ['owner', 'admin']);
+
+        allow create: if hasWorkspaceRole(wsId, ['owner', 'admin']) &&
+          isValidInvite(request.resource.data, wsId, inviteId) &&
+          request.resource.data.acceptedAt == null &&
+          (!('acceptedBy' in request.resource.data) || request.resource.data.acceptedBy == null) &&
+          request.resource.data.createdBy == request.auth.uid &&
+          request.resource.data.createdAt == request.time &&
+          request.resource.data.expiresAt > request.time &&
+          request.resource.data.expiresAt <= request.time + duration.value(30, 'd');
+
+        allow update: if isAuthenticated() &&
+          isValidInvite(request.resource.data, wsId, inviteId) &&
+          resource.data.acceptedAt == null &&
+          resource.data.expiresAt > request.time &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['acceptedAt', 'acceptedBy']) &&
+          request.resource.data.acceptedAt == request.time &&
+          request.resource.data.acceptedBy == request.auth.uid;
+
+        allow delete: if false;
+      }
+
+      // 3c. Workspace categories (supports owner default-category seeding in creation batch)
+      match /categories/{categoryId} {
+        allow read: if isWorkspaceMember(wsId);
+
+        allow create: if isAuthenticated() &&
+          (hasWorkspaceRole(wsId, ['owner', 'admin', 'editor']) ||
+            (existsAfter(workspacePath(wsId)) &&
+              getAfter(workspacePath(wsId)).data.ownerId == request.auth.uid)) &&
+          isValidCategory(request.resource.data, wsId, categoryId) &&
+          request.resource.data.createdBy == request.auth.uid &&
+          isRecent(request.resource.data.createdAt) &&
+          (!('updatedAt' in request.resource.data) ||
+            request.resource.data.updatedAt == null ||
+            isRecent(request.resource.data.updatedAt));
+
+        allow update: if hasWorkspaceRole(wsId, ['owner', 'admin', 'editor']) &&
+          isValidCategory(request.resource.data, wsId, categoryId) &&
+          areImmutableFieldsUnchanged(['id', 'workspaceId', 'createdBy', 'createdAt']) &&
+          (!('updatedBy' in request.resource.data) ||
+            request.resource.data.updatedBy == null ||
+            request.resource.data.updatedBy == request.auth.uid) &&
+          (!('updatedAt' in request.resource.data) ||
+            request.resource.data.updatedAt == null ||
+            isRecent(request.resource.data.updatedAt));
+
+        allow delete: if false;
+      }
+
+      // 3d. Collaborative notes (optimistic locking, soft delete only)
+      match /notes/{noteId} {
+        allow read: if isWorkspaceMember(wsId);
+
+        allow create: if hasWorkspaceRole(wsId, ['owner', 'admin', 'editor']) &&
+          isValidNote(request.resource.data, wsId, noteId) &&
+          isValidEmbeddedCreate();
+
+        allow update: if hasWorkspaceRole(wsId, ['owner', 'admin', 'editor']) &&
+          isValidNote(request.resource.data, wsId, noteId) &&
+          areImmutableFieldsUnchanged(['id', 'workspaceId', 'createdBy', 'createdAt']) &&
+          isValidEmbeddedUpdate();
+
+        allow delete: if false;
+      }
+
+      // 3e. Shared expenses (optimistic locking, soft delete only)
+      match /expenses/{expenseId} {
+        allow read: if isWorkspaceMember(wsId);
+
+        allow create: if hasWorkspaceRole(wsId, ['owner', 'admin', 'editor']) &&
+          isValidExpense(request.resource.data, wsId, expenseId) &&
+          isValidEmbeddedCreate();
+
+        allow update: if hasWorkspaceRole(wsId, ['owner', 'admin', 'editor']) &&
+          isValidExpense(request.resource.data, wsId, expenseId) &&
+          areImmutableFieldsUnchanged(['id', 'workspaceId', 'createdBy', 'createdAt']) &&
+          isValidEmbeddedUpdate();
+
+        allow delete: if false;
+      }
+
+      // 3f. Ratings & scores (optimistic locking, soft delete only)
+      match /scores/{scoreId} {
+        allow read: if isWorkspaceMember(wsId);
+
+        allow create: if hasWorkspaceRole(wsId, ['owner', 'admin', 'editor']) &&
+          isValidScore(request.resource.data, wsId, scoreId) &&
+          isValidEmbeddedCreate();
+
+        allow update: if hasWorkspaceRole(wsId, ['owner', 'admin', 'editor']) &&
+          isValidScore(request.resource.data, wsId, scoreId) &&
+          areImmutableFieldsUnchanged(['id', 'workspaceId', 'createdBy', 'createdAt']) &&
+          isValidEmbeddedUpdate();
+
+        allow delete: if false;
+      }
+
+      // 3g. Workspace budgets (owner/admin managed, optimistic locking, soft delete only)
+      match /budgets/{budgetId} {
+        allow read: if isWorkspaceMember(wsId);
+
+        allow create: if hasWorkspaceRole(wsId, ['owner', 'admin']) &&
+          isValidBudget(request.resource.data, wsId, budgetId) &&
+          isValidEmbeddedCreate();
+
+        allow update: if hasWorkspaceRole(wsId, ['owner', 'admin']) &&
+          isValidBudget(request.resource.data, wsId, budgetId) &&
+          areImmutableFieldsUnchanged(['id', 'workspaceId', 'createdBy', 'createdAt']) &&
+          isValidEmbeddedUpdate();
+
+        allow delete: if false;
+      }
+
+      // 3h. Debt settlements (append-only immutable ledger)
+      match /settlements/{settlementId} {
+        allow read: if isWorkspaceMember(wsId);
+
+        allow create: if hasWorkspaceRole(wsId, ['owner', 'admin', 'editor']) &&
+          isValidSettlement(request.resource.data, wsId, settlementId) &&
+          isValidEmbeddedCreate();
+
+        allow update, delete: if false;
+      }
+
+      // 3i. Audit logs (owner/admin read-only; written exclusively by Cloud Functions)
+      match /audit_logs/{logId} {
+        allow read: if hasWorkspaceRole(wsId, ['owner', 'admin']);
+        allow write: if false;
+      }
+    }
+
+    // 4. Public scores directory (sanitized read-only feed populated by Cloud Functions)
+    match /public_scores/{scoreId} {
+      allow read: if true;
+      allow write: if false;
     }
 
     // ===============================================================

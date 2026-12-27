@@ -140,6 +140,18 @@ abstract class AppLocalizations {
   /// **'Loading...'**
   String get commonLoading;
 
+  /// No description provided for @commonCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get commonCopy;
+
+  /// No description provided for @commonCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to clipboard'**
+  String get commonCopied;
+
   /// No description provided for @workspaceTitle.
   ///
   /// In en, this message translates to:
@@ -149,8 +161,212 @@ abstract class AppLocalizations {
   /// No description provided for @workspacePlaceholderSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Multi-tenant personal, family, and group workspaces arrive in Sprint 2.'**
+  /// **'Multi-tenant personal, family, and group workspaces.'**
   String get workspacePlaceholderSubtitle;
+
+  /// No description provided for @workspaceCreateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'New Workspace'**
+  String get workspaceCreateAction;
+
+  /// No description provided for @workspaceCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Workspace'**
+  String get workspaceCreateTitle;
+
+  /// No description provided for @workspaceNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace Name'**
+  String get workspaceNameLabel;
+
+  /// No description provided for @workspaceNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a workspace name'**
+  String get workspaceNameError;
+
+  /// No description provided for @workspaceTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace Type'**
+  String get workspaceTypeLabel;
+
+  /// No description provided for @workspaceTypePersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal'**
+  String get workspaceTypePersonal;
+
+  /// No description provided for @workspaceTypeFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get workspaceTypeFamily;
+
+  /// No description provided for @workspaceTypeGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get workspaceTypeGroup;
+
+  /// No description provided for @workspaceActiveBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get workspaceActiveBadge;
+
+  /// No description provided for @workspaceMembersTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get workspaceMembersTab;
+
+  /// No description provided for @workspaceInvitesTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Invites'**
+  String get workspaceInvitesTab;
+
+  /// No description provided for @workspaceSettingsTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get workspaceSettingsTab;
+
+  /// No description provided for @workspaceOnlineNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Online now'**
+  String get workspaceOnlineNow;
+
+  /// No description provided for @workspaceInviteMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite Member'**
+  String get workspaceInviteMember;
+
+  /// No description provided for @workspaceInviteEmailOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Email (optional)'**
+  String get workspaceInviteEmailOptional;
+
+  /// No description provided for @workspaceInviteRoleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get workspaceInviteRoleLabel;
+
+  /// No description provided for @workspaceInviteGenerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate QR Invite'**
+  String get workspaceInviteGenerate;
+
+  /// No description provided for @workspaceInviteQrTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace Invite QR'**
+  String get workspaceInviteQrTitle;
+
+  /// No description provided for @workspaceInviteScanHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan this QR code or share the invite link to join.'**
+  String get workspaceInviteScanHint;
+
+  /// No description provided for @workspaceInviteLinkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep Link'**
+  String get workspaceInviteLinkLabel;
+
+  /// No description provided for @workspaceInviteTokenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite Token'**
+  String get workspaceInviteTokenLabel;
+
+  /// No description provided for @workspaceInviteAcceptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Join Workspace'**
+  String get workspaceInviteAcceptTitle;
+
+  /// No description provided for @workspaceInviteAcceptButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept Invitation'**
+  String get workspaceInviteAcceptButton;
+
+  /// No description provided for @workspaceSoftDeleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive Workspace'**
+  String get workspaceSoftDeleteAction;
+
+  /// No description provided for @workspaceSoftDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive this workspace? Data is soft-deleted and preserved for audit.'**
+  String get workspaceSoftDeleteConfirm;
+
+  /// No description provided for @workspaceRoleOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get workspaceRoleOwner;
+
+  /// No description provided for @workspaceRoleAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get workspaceRoleAdmin;
+
+  /// No description provided for @workspaceRoleEditor.
+  ///
+  /// In en, this message translates to:
+  /// **'Editor'**
+  String get workspaceRoleEditor;
+
+  /// No description provided for @workspaceRoleViewer.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewer'**
+  String get workspaceRoleViewer;
+
+  /// No description provided for @workspaceEmptyState.
+  ///
+  /// In en, this message translates to:
+  /// **'No workspaces yet. Create your first workspace to begin.'**
+  String get workspaceEmptyState;
+
+  /// No description provided for @socialCommunityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rider Community'**
+  String get socialCommunityTitle;
+
+  /// No description provided for @socialFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow'**
+  String get socialFollow;
+
+  /// No description provided for @socialFollowingButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get socialFollowingButton;
+
+  /// No description provided for @socialNoRidersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No other riders discovered yet.'**
+  String get socialNoRidersYet;
 
   /// No description provided for @notesTitle.
   ///

@@ -30,11 +30,122 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonLoading => 'Loading...';
 
   @override
+  String get commonCopy => 'Copy';
+
+  @override
+  String get commonCopied => 'Copied to clipboard';
+
+  @override
   String get workspaceTitle => 'Workspaces';
 
   @override
   String get workspacePlaceholderSubtitle =>
-      'Multi-tenant personal, family, and group workspaces arrive in Sprint 2.';
+      'Multi-tenant personal, family, and group workspaces.';
+
+  @override
+  String get workspaceCreateAction => 'New Workspace';
+
+  @override
+  String get workspaceCreateTitle => 'Create Workspace';
+
+  @override
+  String get workspaceNameLabel => 'Workspace Name';
+
+  @override
+  String get workspaceNameError => 'Enter a workspace name';
+
+  @override
+  String get workspaceTypeLabel => 'Workspace Type';
+
+  @override
+  String get workspaceTypePersonal => 'Personal';
+
+  @override
+  String get workspaceTypeFamily => 'Family';
+
+  @override
+  String get workspaceTypeGroup => 'Group';
+
+  @override
+  String get workspaceActiveBadge => 'Active';
+
+  @override
+  String get workspaceMembersTab => 'Members';
+
+  @override
+  String get workspaceInvitesTab => 'Invites';
+
+  @override
+  String get workspaceSettingsTab => 'Settings';
+
+  @override
+  String get workspaceOnlineNow => 'Online now';
+
+  @override
+  String get workspaceInviteMember => 'Invite Member';
+
+  @override
+  String get workspaceInviteEmailOptional => 'Email (optional)';
+
+  @override
+  String get workspaceInviteRoleLabel => 'Role';
+
+  @override
+  String get workspaceInviteGenerate => 'Generate QR Invite';
+
+  @override
+  String get workspaceInviteQrTitle => 'Workspace Invite QR';
+
+  @override
+  String get workspaceInviteScanHint =>
+      'Scan this QR code or share the invite link to join.';
+
+  @override
+  String get workspaceInviteLinkLabel => 'Deep Link';
+
+  @override
+  String get workspaceInviteTokenLabel => 'Invite Token';
+
+  @override
+  String get workspaceInviteAcceptTitle => 'Join Workspace';
+
+  @override
+  String get workspaceInviteAcceptButton => 'Accept Invitation';
+
+  @override
+  String get workspaceSoftDeleteAction => 'Archive Workspace';
+
+  @override
+  String get workspaceSoftDeleteConfirm =>
+      'Archive this workspace? Data is soft-deleted and preserved for audit.';
+
+  @override
+  String get workspaceRoleOwner => 'Owner';
+
+  @override
+  String get workspaceRoleAdmin => 'Admin';
+
+  @override
+  String get workspaceRoleEditor => 'Editor';
+
+  @override
+  String get workspaceRoleViewer => 'Viewer';
+
+  @override
+  String get workspaceEmptyState =>
+      'No workspaces yet. Create your first workspace to begin.';
+
+  @override
+  String get socialCommunityTitle => 'Rider Community';
+
+  @override
+  String get socialFollow => 'Follow';
+
+  @override
+  String get socialFollowingButton => 'Following';
+
+  @override
+  String get socialNoRidersYet => 'No other riders discovered yet.';
 
   @override
   String get notesTitle => 'Notes';

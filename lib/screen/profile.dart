@@ -1,5 +1,6 @@
-
 import 'package:flutter/material.dart';
+import 'package:rideapp/services/auth_service.dart';
+import 'package:rideapp/services/firestore_service.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -9,93 +10,256 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
+  final _authService = AuthService();
+  final _firestoreService = FirestoreService();
+
+  Future<void> _showEditDialog(UserProfile profile) async {
+    final nameCtrl = TextEditingController(text: profile.displayName);
+    final locationCtrl = TextEditingController(text: profile.location ?? '');
+    final phoneCtrl = TextEditingController(text: profile.phone ?? '');
+    final ageCtrl = TextEditingController(
+      text: profile.age?.toString() ?? '',
+    );
+
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Edit Profile'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nameCtrl,
+                decoration: const InputDecoration(labelText: 'Display Name'),
+              ),
+              TextField(
+                controller: ageCtrl,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Age'),
+              ),
+              TextField(
+                controller: locationCtrl,
+                decoration: const InputDecoration(labelText: 'Location'),
+              ),
+              TextField(
+                controller: phoneCtrl,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(labelText: 'Phone'),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+
+    if (saved == true && mounted) {
+      final parsedAge = int.tryParse(ageCtrl.text.trim());
+      final updated = UserProfile(
+        uid: profile.uid,
+        displayName: nameCtrl.text.trim().isEmpty
+            ? profile.displayName
+            : nameCtrl.text.trim(),
+        email: profile.email,
+        age: parsedAge,
+        location: locationCtrl.text.trim().isEmpty
+            ? null
+            : locationCtrl.text.trim(),
+        phone:
+            phoneCtrl.text.trim().isEmpty ? null : phoneCtrl.text.trim(),
+      );
+      try {
+        await _firestoreService.updateUserProfile(updated);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Profile updated in Firestore.')),
+          );
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Failed to update profile: $e')),
+          );
+        }
+      }
+    }
+
+    nameCtrl.dispose();
+    locationCtrl.dispose();
+    phoneCtrl.dispose();
+    ageCtrl.dispose();
+  }
+
+  Future<void> _signOut() async {
+    await _authService.signOut();
+    if (mounted) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final user = _authService.currentUser;
+
     return DefaultTabController(
-      length: 2, // Number of tabs
+      length: 2,
       child: Scaffold(
         appBar: AppBar(
           backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-          title: const Text("User Profile"),
+          title: const Text('User Profile'),
+          actions: [
+            IconButton(
+              icon: const Icon(Icons.logout),
+              tooltip: 'Sign Out',
+              onPressed: _signOut,
+            ),
+          ],
           bottom: const TabBar(
             tabs: [
-              Tab(icon: Icon(Icons.person), text: "Profile"),
-              Tab(icon: Icon(Icons.settings), text: "Settings"),
+              Tab(icon: Icon(Icons.person), text: 'Profile'),
+              Tab(icon: Icon(Icons.settings), text: 'Settings'),
             ],
           ),
         ),
         body: TabBarView(
           children: [
-            // Content for the first tab
-            Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  // User image
-                  const CircleAvatar(
-                    radius: 50,
-                    backgroundImage: AssetImage('assets/images/user_avatar.png'), // Replace with your image path
-                  ),
-                  const SizedBox(height: 16),
-                  // User name
-                  const Text(
-                    'John Doe',
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                  ),
-                  const SizedBox(height: 8),
-                  // User email
-                  const Text(
-                    'johndoe@example.com',
-                    style: TextStyle(fontSize: 16, color: Colors.grey),
-                  ),
-                  const SizedBox(height: 8),
-                  // User age
-                  const Text(
-                    'Age: 30',
-                    style: TextStyle(fontSize: 16),
-                  ),
-                  const SizedBox(height: 8),
-                  // Additional personal data
-                  const Text(
-                    'Location: New York, USA',
-                    style: TextStyle(fontSize: 16),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Phone: +1 123 456 7890',
-                    style: TextStyle(fontSize: 16),
-                  ),
-                  const SizedBox(height: 16),
-                  // Buttons for Edit and Delete
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      ElevatedButton(
-                        onPressed: () {
-                          // Handle edit action
-                          print('Edit button pressed');
-                        },
-                        child: const Text('Edit'),
-                      ),
-                      const SizedBox(width: 16),
-                      ElevatedButton(
-                        onPressed: () {
-                          // Handle delete action
-                          print('Delete button pressed');
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.red, // Red color for delete
+            if (user == null)
+              const Center(child: Text('Not signed in'))
+            else
+              StreamBuilder<UserProfile?>(
+                stream: _firestoreService.watchUserProfile(user.uid),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+
+                  final profile = snapshot.data;
+                  final displayName = profile?.displayName ??
+                      user.displayName ??
+                      (user.isAnonymous ? 'Guest Rider' : 'Rider');
+                  final email = profile?.email ??
+                      user.email ??
+                      'Anonymous session';
+                  final initial = displayName.isNotEmpty
+                      ? displayName[0].toUpperCase()
+                      : 'R';
+
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.all(20.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        CircleAvatar(
+                          radius: 48,
+                          backgroundColor:
+                              Theme.of(context).colorScheme.primaryContainer,
+                          child: Text(
+                            initial,
+                            style: Theme.of(context)
+                                .textTheme
+                                .headlineLarge
+                                ?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onPrimaryContainer,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                          ),
                         ),
-                        child: const Text('Delete'),
-                      ),
-                    ],
-                  )
-                ],
+                        const SizedBox(height: 16),
+                        Text(
+                          displayName,
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          email,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            color: Colors.grey,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Chip(
+                          avatar: Icon(
+                            profile != null
+                                ? Icons.cloud_done
+                                : Icons.person_outline,
+                            size: 18,
+                          ),
+                          label: Text(
+                            profile != null
+                                ? 'Synced with Cloud Firestore'
+                                : 'Firebase Auth session',
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Card(
+                          child: Column(
+                            children: [
+                              ListTile(
+                                leading: const Icon(Icons.cake_outlined),
+                                title: const Text('Age'),
+                                subtitle: Text(
+                                  profile?.age?.toString() ?? 'Not set',
+                                ),
+                              ),
+                              const Divider(height: 1),
+                              ListTile(
+                                leading: const Icon(Icons.location_on_outlined),
+                                title: const Text('Location'),
+                                subtitle: Text(
+                                  profile?.location ?? 'Not set',
+                                ),
+                              ),
+                              const Divider(height: 1),
+                              ListTile(
+                                leading: const Icon(Icons.phone_outlined),
+                                title: const Text('Phone'),
+                                subtitle: Text(
+                                  profile?.phone ?? 'Not set',
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            if (profile != null) ...[
+                              FilledButton.icon(
+                                onPressed: () => _showEditDialog(profile),
+                                icon: const Icon(Icons.edit),
+                                label: const Text('Edit'),
+                              ),
+                              const SizedBox(width: 12),
+                            ],
+                            OutlinedButton.icon(
+                              onPressed: _signOut,
+                              icon: const Icon(Icons.logout),
+                              label: const Text('Sign Out'),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  );
+                },
               ),
-            ),
-            // Content for the second tab
             ListView(
               children: const [
                 ListTile(

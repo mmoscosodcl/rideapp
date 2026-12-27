@@ -1,0 +1,45 @@
+{
+  "firestore": {
+    "database": "(default)",
+    "location": "us-central1",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
+  "auth": {
+    "providers": {
+      "anonymous": true,
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "rideapp",
+        "supportEmail": "manuel.moscoso.d@gmail.com",
+        "authorizedRedirectUris": [
+          "https://rideapp-mmoscoso.firebaseapp.com/__/auth/handler",
+          "http://localhost:4000"
+        ]
+      }
+    }
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "rideapp-mmoscoso",
+          "appId": "1:147605367619:android:1e7bc48e24b03a17819df6",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "rideapp-mmoscoso",
+          "configurations": {
+            "android": "1:147605367619:android:1e7bc48e24b03a17819df6",
+            "ios": "1:147605367619:ios:721d2e825dc85dae819df6",
+            "macos": "1:147605367619:ios:721d2e825dc85dae819df6",
+            "web": "1:147605367619:web:ab68f88848a5dd4d819df6",
+            "windows": "1:147605367619:web:54eaf2c750dccd9a819df6"
+          }
+        }
+      }
+    }
+  }
+}

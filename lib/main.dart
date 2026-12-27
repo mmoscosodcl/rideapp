@@ -1,11 +1,16 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:rideapp/firebase_options.dart';
 import 'package:rideapp/screen/splash.dart';
 import 'package:rideapp/theme/util.dart';
 import 'package:rideapp/theme/theme.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 
-
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(const MyApp());
 }
 

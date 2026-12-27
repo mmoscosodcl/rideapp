@@ -1,0 +1,291 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures
+// for `rideapp` (project: `rideapp-mmoscoso`, database: `(default)`):
+//
+// Collection: users
+// Document ID: {userId} (matches Firebase Auth UID)
+// Fields:
+//   - displayName: string (required, 1..100 chars) - user display name
+//   - email: string (required, 3..254 chars, valid email format) - user email (PII)
+//   - age: int (optional, nullable, 1..150) - user age
+//   - location: string (optional, nullable, 0..120 chars) - user location (PII)
+//   - phone: string (optional, nullable, empty or 7..25 chars phone format) - user phone (PII)
+//   - createdAt: timestamp (required, recent on create, immutable on update)
+//   - updatedAt: timestamp (required, recent, monotonic non-decreasing)
+// Access:
+//   - Strictly owner-only (`request.auth.uid == userId`) for read, create, update, delete
+//     to prevent PII exposure. No role/admin fields are permitted.
+//
+// Collection: contents
+// Document ID: {contentId} (auto-generated or client-provided ID)
+// Fields:
+//   - ownerId: string (required, 1..128 chars, must equal request.auth.uid on create, immutable on update)
+//   - title: string (required, 1..120 chars) - post title
+//   - subtitle: string (required, 0..200 chars) - post subtitle
+//   - date: string (required, 1..40 chars) - display date string (e.g. "May 9, 2025")
+//   - description: string (required, 0..2000 chars) - post description
+//   - imagePath: string (required, 1..500 chars, safe local asset path `assets/...` or http(s) URL without `..`)
+//   - like: bool (required) - owner's like/dislike indicator
+//   - comments: int (required, 0..1000000) - comment count
+//   - likes: int (required, 0..1000000) - like count
+//   - people: int (required, 0..1000000) - participant/people count
+//   - createdAt: timestamp (required, recent on create, immutable on update)
+//   - updatedAt: timestamp (required, recent, monotonic non-decreasing)
+// Access:
+//   - Any authenticated user can read (`get`/`list`) content documents.
+//   - Authenticated users can create documents only with `ownerId == request.auth.uid`.
+//   - Only the owner (`resource.data.ownerId == request.auth.uid`) can update or delete.
+//
+// All other collections and subcollections are denied by default.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the caller is authenticated (Email/Password, Google, or Anonymous)
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated caller owns the document path by UID
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if the authenticated caller owns the existing content document
+    function isContentOwner() {
+      return isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Verify ownership field matches authenticated UID on create
+    function uidUnchanged(field) {
+      return field in request.resource.data &&
+        request.resource.data[field] == request.auth.uid;
+    }
+
+    // Verify ownership field is not modified on update
+    function uidNotModified(field) {
+      return field in request.resource.data &&
+        field in resource.data &&
+        request.resource.data[field] == resource.data[field];
+    }
+
+    // Validate required fields exist on the incoming document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate document contains only explicitly allowed schema keys
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate specified immutable fields are untouched on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate string length bounds
+    function isValidString(value, minLen, maxLen) {
+      return value is string &&
+        value.size() >= minLen &&
+        value.size() <= maxLen;
+    }
+
+    // Validate optional (omitted or null) string with length bounds
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        isValidString(data[field], minLen, maxLen);
+    }
+
+    // Validate email format and RFC-compliant max length
+    function isValidEmail(email) {
+      return isValidString(email, 3, 254) &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // Validate optional phone number (omitted, null, empty, or 7..25 chars phone characters)
+    function isValidOptionalPhone(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string &&
+          (data[field].size() == 0 ||
+            (data[field].size() >= 7 &&
+              data[field].size() <= 25 &&
+              data[field].matches("^[+0-9() -]+$"))));
+    }
+
+    // Validate optional integer within inclusive bounds
+    function isValidOptionalInt(data, field, minVal, maxVal) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is int &&
+          data[field] >= minVal &&
+          data[field] <= maxVal);
+    }
+
+    // Validate integer within inclusive bounds
+    function isValidInt(value, minVal, maxVal) {
+      return value is int &&
+        value >= minVal &&
+        value <= maxVal;
+    }
+
+    // Validate URL format (http:// or https://)
+    function isValidUrl(url) {
+      return url is string &&
+        (url.matches("^https://.+") || url.matches("^http://.+"));
+    }
+
+    // Validate safe local asset path or HTTP(S) image URL without path traversal
+    function isValidImagePath(path) {
+      return isValidString(path, 1, 500) &&
+        !path.matches(".*\\.\\..*") &&
+        (path.matches("^assets/[a-zA-Z0-9_./-]+$") || isValidUrl(path));
+    }
+
+    // Validate timestamp is recent (within the last 5 minutes and not in the future)
+    function isRecent(time) {
+      return time is timestamp &&
+        time > request.time - duration.value(5, 'm') &&
+        time <= request.time;
+    }
+
+    // ===============================================================
+    // Domain Validators (Called in BOTH create and update rules)
+    // ===============================================================
+
+    // Strict schema & type validation for `users/{userId}`
+    // Note: Excludes `role`/`isAdmin`/privilege fields to prevent privilege escalation.
+    function isValidUser(data) {
+      return hasOnlyAllowedFields([
+          'displayName',
+          'email',
+          'age',
+          'location',
+          'phone',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'displayName',
+          'email',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidString(data.displayName, 1, 100) &&
+        isValidEmail(data.email) &&
+        isValidOptionalInt(data, 'age', 1, 150) &&
+        isValidOptionalString(data, 'location', 0, 120) &&
+        isValidOptionalPhone(data, 'phone') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Strict schema & type validation for `contents/{contentId}`
+    function isValidContent(data) {
+      return hasOnlyAllowedFields([
+          'ownerId',
+          'title',
+          'subtitle',
+          'date',
+          'description',
+          'imagePath',
+          'like',
+          'comments',
+          'likes',
+          'people',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'ownerId',
+          'title',
+          'subtitle',
+          'date',
+          'description',
+          'imagePath',
+          'like',
+          'comments',
+          'likes',
+          'people',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidString(data.ownerId, 1, 128) &&
+        isValidString(data.title, 1, 120) &&
+        isValidString(data.subtitle, 0, 200) &&
+        isValidString(data.date, 1, 40) &&
+        isValidString(data.description, 0, 2000) &&
+        isValidImagePath(data.imagePath) &&
+        data.like is bool &&
+        isValidInt(data.comments, 0, 1000000) &&
+        isValidInt(data.likes, 0, 1000000) &&
+        isValidInt(data.people, 0, 1000000) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // User profiles (contains PII: email, phone, location) - strictly owner-only
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidUser(request.resource.data) &&
+        isRecent(request.resource.data.createdAt) &&
+        isRecent(request.resource.data.updatedAt) &&
+        request.resource.data.updatedAt >= request.resource.data.createdAt;
+
+      allow update: if isOwner(userId) &&
+        isValidUser(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']) &&
+        isRecent(request.resource.data.updatedAt) &&
+        request.resource.data.updatedAt >= resource.data.updatedAt;
+
+      allow delete: if isOwner(userId);
+    }
+
+    // Content posts - authenticated read, owner-scoped create/update/delete
+    match /contents/{contentId} {
+      allow read: if isAuthenticated();
+
+      allow create: if isAuthenticated() &&
+        isValidContent(request.resource.data) &&
+        uidUnchanged('ownerId') &&
+        isRecent(request.resource.data.createdAt) &&
+        isRecent(request.resource.data.updatedAt) &&
+        request.resource.data.updatedAt >= request.resource.data.createdAt;
+
+      allow update: if isContentOwner() &&
+        isValidContent(request.resource.data) &&
+        uidNotModified('ownerId') &&
+        areImmutableFieldsUnchanged(['ownerId', 'createdAt']) &&
+        isRecent(request.resource.data.updatedAt) &&
+        request.resource.data.updatedAt >= resource.data.updatedAt;
+
+      allow delete: if isContentOwner();
+    }
+
+    // ===============================================================
+    // Default Deny All Other Paths
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

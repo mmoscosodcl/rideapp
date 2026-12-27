@@ -1,0 +1,158 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:rideapp/core/l10n/generated/app_localizations.dart';
+import 'package:rideapp/core/presentation/app_shell.dart';
+import 'package:rideapp/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:rideapp/features/auth/presentation/bloc/auth_state.dart';
+import 'package:rideapp/features/auth/presentation/screens/auth_screen.dart';
+import 'package:rideapp/features/auth/presentation/screens/profile_screen.dart';
+
+/// Bridges a [Stream] (such as [AuthBloc.stream]) into a [ChangeNotifier]
+/// for [GoRouter.refreshListenable].
+class GoRouterRefreshStream extends ChangeNotifier {
+  GoRouterRefreshStream(Stream<dynamic> stream) {
+    _subscription = stream.asBroadcastStream().listen((_) => notifyListeners());
+  }
+
+  late final StreamSubscription<dynamic> _subscription;
+
+  @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
+  }
+}
+
+/// Builds the application's declarative [GoRouter] with auth redirect guards.
+GoRouter createAppRouter(AuthBloc authBloc) {
+  final refreshListenable = GoRouterRefreshStream(authBloc.stream);
+
+  return GoRouter(
+    initialLocation: '/workspaces',
+    refreshListenable: refreshListenable,
+    redirect: (context, state) {
+      final authState = authBloc.state;
+      final location = state.matchedLocation;
+      final isAuthRoute = location == '/auth';
+      final isSplashRoute = location == '/splash';
+
+      if (authState.status == AuthStatus.unknown) {
+        return isSplashRoute ? null : '/splash';
+      }
+
+      if (!authState.isAuthenticated) {
+        return isAuthRoute ? null : '/auth';
+      }
+
+      if (isAuthRoute || isSplashRoute) {
+        return '/workspaces';
+      }
+
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: '/splash',
+        builder: (context, state) => const Scaffold(
+          body: Center(child: CircularProgressIndicator()),
+        ),
+      ),
+      GoRoute(
+        path: '/auth',
+        builder: (context, state) => const AuthScreen(),
+      ),
+      GoRoute(
+        path: '/attention-center',
+        builder: (context, state) {
+          final l10n = AppLocalizations.of(context);
+          return ModulePlaceholderScreen(
+            title: l10n.attentionCenterTitle,
+            subtitle: l10n.moduleComingSoon,
+            icon: Icons.notifications_active_outlined,
+            sprintBadge: 'Sprint 7',
+          );
+        },
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            AppShell(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/workspaces',
+                builder: (context, state) {
+                  final l10n = AppLocalizations.of(context);
+                  return ModulePlaceholderScreen(
+                    title: l10n.workspaceTitle,
+                    subtitle: l10n.workspacePlaceholderSubtitle,
+                    icon: Icons.workspaces,
+                    sprintBadge: 'Sprint 2',
+                  );
+                },
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/notes',
+                builder: (context, state) {
+                  final l10n = AppLocalizations.of(context);
+                  return ModulePlaceholderScreen(
+                    title: l10n.notesTitle,
+                    subtitle: l10n.notesSearchPlaceholder,
+                    icon: Icons.note_alt_outlined,
+                    sprintBadge: 'Sprint 3',
+                  );
+                },
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/budgets',
+                builder: (context, state) {
+                  final l10n = AppLocalizations.of(context);
+                  return ModulePlaceholderScreen(
+                    title: l10n.budgetsLedgerTitle,
+                    subtitle: l10n.debtSettlementAction,
+                    icon: Icons.account_balance_wallet_outlined,
+                    sprintBadge: 'Sprint 4',
+                  );
+                },
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/scores',
+                builder: (context, state) {
+                  final l10n = AppLocalizations.of(context);
+                  return ModulePlaceholderScreen(
+                    title: l10n.scoreCardTitle,
+                    subtitle: l10n.shareCardAction,
+                    icon: Icons.star_outline,
+                    sprintBadge: 'Sprint 6',
+                  );
+                },
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/profile',
+                builder: (context, state) => const ProfileScreen(),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+}

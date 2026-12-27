@@ -1,6 +1,6 @@
 # rideapp
 
-Cross-platform Flutter app connected to **Firebase Authentication** and **Cloud Firestore** (no Cloud Storage).
+Cross-platform Flutter application built with **Clean Architecture**, **BLoC**, **GoRouter**, **i18n (`en` / `es`)**, and **Firebase** (`rideapp-mmoscoso`).
 
 ## Firebase Backend
 
@@ -8,48 +8,60 @@ Cross-platform Flutter app connected to **Firebase Authentication** and **Cloud 
 | --- | --- |
 | **Firebase Project** | `rideapp` (`rideapp-mmoscoso`) |
 | **Authentication Providers** | Email/Password, Google Sign-In, Anonymous |
-| **Database** | Cloud Firestore — `(default)` Standard edition (`us-central1`) |
-| **File Storage** | Disabled (not provisioned) |
-| **Security Rules** | [`firestore.rules`](firestore.rules) (owner-only `users/{userId}`, auth-read/owner-write `contents/{contentId}`, default-deny) |
+| **Database** | Cloud Firestore — `(default)` Standard edition (`us-central1`, offline persistence enabled) |
+| **Security Rules** | [`firestore.rules`](firestore.rules) (owner-only PII protection on `users/{uid}`, zero-hard-delete, server-managed social counters, default-deny) |
 
-### Key Files
-- `lib/firebase_options.dart` — FlutterFire configuration (Android, iOS, macOS, Web, Windows)
-- `lib/services/auth_service.dart` — Email/Password, Google Sign-In (`google_sign_in` 7.x), and Anonymous authentication
-- `lib/services/firestore_service.dart` — Type-safe `UserProfile` & `ContentDocument` models and real-time Firestore streams
-- `lib/screen/auth_gate.dart` & `lib/screen/auth_screen.dart` — Auth state router and Sign In / Create Account UI
-- `lib/screen/profile.dart` — Live Firestore-synced user profile with edit & sign-out controls
+## Architecture (Clean Architecture + Feature-First)
 
-## Running Locally
+```text
+lib/
+├── core/
+│   ├── constants/         # Shared constants (supported locales, currencies, Hive boxes)
+│   ├── errors/            # Domain failure classes
+│   ├── l10n/              # Typed ARB localization (app_en.arb, app_es.arb)
+│   ├── presentation/      # 5-tab Material 3 AppShell
+│   ├── router/            # GoRouter declarative routes & AuthBloc redirect guards
+│   └── theme/             # Material 3 light/dark themes
+├── features/
+│   └── auth/              # Sprint 1: Domain / Data / Presentation (AuthBloc, LocaleCubit, AuthScreen, ProfileScreen)
+├── firebase_options.dart
+└── main.dart
+```
+
+## Running Locally & Testing
 
 ```bash
 flutter pub get
+flutter gen-l10n
+flutter analyze
+flutter test
 flutter run
 ```
 
 Deploy Firestore rules/indexes or Auth config via Firebase CLI:
 
 ```bash
-npx -y firebase-tools@latest deploy --only firestore
+npx -y firebase-tools@latest deploy --only firestore:rules
 npx -y firebase-tools@latest deploy --only auth
 ```
 
-## Email/Password Happy Path (Android Emulator Verification)
+## Sprint Progress & Happy-Path Screenshots
 
-Verified end-to-end on the `Pixel_10` Android emulator against `rideapp-mmoscoso`:
+### Sprint 1 — Core Foundation, BLoC, GoRouter, Auth & Localization (`en`/`es`)
+- Clean Architecture refactor replacing legacy prototype screens with the 5-tab Blueprint shell (`Workspaces`, `Notes`, `Budgets`, `Scores`, `Profile`).
+- `AuthBloc` + `FirebaseAuthRepository` + `LocaleCubit` (Hive + Firestore `users/{uid}.preferences` sync).
+- Hardened Blueprint `users/{uid}` schema (`uid`, `email`, `displayName`, `photoUrl`, `fcmTokens`, `preferences`, `followingCount`, `followersCount`, timestamps) deployed to `firestore.rules`.
+- **Verification:** `flutter analyze` (0 issues), `flutter test` (12/12 unit, BLoC, and widget tests passed), live Android emulator (`Pixel_10`) happy path verified.
 
-1. **Auth Screen (Sign In default)** — Unauthenticated users are routed to the Email/Password screen (with Google and Guest alternatives).
-2. **Create Account** — Registering with Full Name, Email, and Password creates the Firebase Auth user and writes `users/{uid}` to Cloud Firestore.
-3. **Home Screen** — Successful authentication transitions directly to the Rideapp dashboard.
-4. **Profile Synced with Cloud Firestore** — Opening User Profile streams live user data from `users/{uid}` (`Synced with Cloud Firestore`).
-5. **Sign Out & Sign In** — Signing out returns to the Auth screen; signing back in with the registered email/password restores access to Home.
+| 1. Auth Screen (`EN`) | 2. Blueprint Shell (`/workspaces`) | 3. Profile (`EN` + Firestore Sync) | 4. Preferences (`ES` Saved to Firestore) |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/sprint-01/01_auth_en.png" alt="Auth Screen EN" width="210" /> | <img src="docs/sprint-01/02_signed_in_shell.png" alt="Workspaces Shell" width="210" /> | <img src="docs/sprint-01/03_profile_preferences_en.png" alt="Profile EN" width="210" /> | <img src="docs/sprint-01/04_profile_preferences_es.png" alt="Preferences ES" width="210" /> |
 
-| 1. Auth Screen | 2. Create Account | 3. Signed-In Home |
-| :---: | :---: | :---: |
-| <img src="docs/01_auth_sign_in.png" alt="Auth Screen" width="240" /> | <img src="docs/02_auth_register.png" alt="Create Account" width="240" /> | <img src="docs/03_home_signed_in.png" alt="Home Screen" width="240" /> |
+### Initial Firebase Bootstrap Verification (`docs/`)
 
-| 4. Profile (Cloud Firestore Sync) | 5. Sign In (Existing Account) |
-| :---: | :---: |
-| <img src="docs/04_profile_firestore.png" alt="Firestore Profile" width="240" /> | <img src="docs/05_auth_sign_in_happy_path.png" alt="Sign In Happy Path" width="240" /> |
+| Auth Screen | Create Account | Signed-In Home | Firestore Profile | Sign In |
+| :---: | :---: | :---: | :---: | :---: |
+| <img src="docs/01_auth_sign_in.png" alt="Auth Screen" width="170" /> | <img src="docs/02_auth_register.png" alt="Create Account" width="170" /> | <img src="docs/03_home_signed_in.png" alt="Home Screen" width="170" /> | <img src="docs/04_profile_firestore.png" alt="Firestore Profile" width="170" /> | <img src="docs/05_auth_sign_in_happy_path.png" alt="Sign In Happy Path" width="170" /> |
 
 ## App Structure Mindmap
 

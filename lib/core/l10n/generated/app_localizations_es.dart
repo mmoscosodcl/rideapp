@@ -1,0 +1,176 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Spanish Castilian (`es`).
+class AppLocalizationsEs extends AppLocalizations {
+  AppLocalizationsEs([String locale = 'es']) : super(locale);
+
+  @override
+  String get appTitle => 'rideapp';
+
+  @override
+  String get commonSave => 'Guardar';
+
+  @override
+  String get commonCancel => 'Cancelar';
+
+  @override
+  String get commonDelete => 'Eliminar';
+
+  @override
+  String get commonEdit => 'Editar';
+
+  @override
+  String get commonRetry => 'Reintentar';
+
+  @override
+  String get commonLoading => 'Cargando...';
+
+  @override
+  String get workspaceTitle => 'Espacios de Trabajo';
+
+  @override
+  String get workspacePlaceholderSubtitle =>
+      'Espacios personales, familiares y grupales llegan en el Sprint 2.';
+
+  @override
+  String get notesTitle => 'Notas';
+
+  @override
+  String get notesSearchPlaceholder => 'Buscar notas, etiquetas o listas...';
+
+  @override
+  String get voiceListening => 'Escuchando... hable ahora';
+
+  @override
+  String get budgetsLedgerTitle => 'Gastos y Balances';
+
+  @override
+  String get debtSettlementAction => 'Liquidar Deuda';
+
+  @override
+  String get scoreCardTitle => 'Puntuación y Reseña';
+
+  @override
+  String get shareCardAction => 'Compartir Tarjeta';
+
+  @override
+  String get privacyExact => 'Ubicación Exacta';
+
+  @override
+  String get privacyCityOnly => 'Solo Ciudad';
+
+  @override
+  String get privacyStripped => 'Sin Datos de Ubicación';
+
+  @override
+  String get attentionCenterTitle => 'Centro de Notificaciones';
+
+  @override
+  String get authSignIn => 'Iniciar Sesión';
+
+  @override
+  String get authCreateAccount => 'Crear Cuenta';
+
+  @override
+  String get authSignInSubtitle => 'Inicia sesión con tu cuenta';
+
+  @override
+  String get authCreateAccountSubtitle =>
+      'Crea tu cuenta para sincronizar espacios, notas y gastos';
+
+  @override
+  String get authFullNameLabel => 'Nombre Completo';
+
+  @override
+  String get authFullNameError => 'Ingresa tu nombre';
+
+  @override
+  String get authEmailLabel => 'Correo Electrónico';
+
+  @override
+  String get authEmailError => 'Ingresa un correo electrónico válido';
+
+  @override
+  String get authPasswordLabel => 'Contraseña';
+
+  @override
+  String get authPasswordError =>
+      'La contraseña debe tener al menos 6 caracteres';
+
+  @override
+  String get authOr => 'O';
+
+  @override
+  String get authContinueWithGoogle => 'Continuar con Google';
+
+  @override
+  String get authContinueAsGuest => 'Continuar como Invitado';
+
+  @override
+  String get authSignOut => 'Cerrar Sesión';
+
+  @override
+  String get profileTitle => 'Perfil';
+
+  @override
+  String get profileSettingsTab => 'Preferencias';
+
+  @override
+  String get profileSyncedFirestore => 'Sincronizado con Cloud Firestore';
+
+  @override
+  String get profileAuthSessionOnly => 'Sesión de invitado (sin sincronizar)';
+
+  @override
+  String get profileFollowing => 'Siguiendo';
+
+  @override
+  String get profileFollowers => 'Seguidores';
+
+  @override
+  String get profileLanguageLabel => 'Idioma';
+
+  @override
+  String get profileLanguageEnglish => 'English';
+
+  @override
+  String get profileLanguageSpanish => 'Español';
+
+  @override
+  String get profileBaseCurrencyLabel => 'Moneda Base';
+
+  @override
+  String get profileGpsPrivacyLabel => 'Privacidad GPS por Defecto';
+
+  @override
+  String get profilePreferencesSaved =>
+      'Preferencias guardadas en Cloud Firestore.';
+
+  @override
+  String get profileEditTitle => 'Editar Perfil';
+
+  @override
+  String get profileUpdatedMessage => 'Perfil actualizado en Cloud Firestore.';
+
+  @override
+  String get navWorkspaces => 'Espacios';
+
+  @override
+  String get navNotes => 'Notas';
+
+  @override
+  String get navBudgets => 'Gastos';
+
+  @override
+  String get navScores => 'Reseñas';
+
+  @override
+  String get navProfile => 'Perfil';
+
+  @override
+  String get moduleComingSoon => 'Programado para el próximo sprint';
+}

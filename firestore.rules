@@ -9,19 +9,32 @@ rules_version = '2';
 //
 // Collection: users
 // Document ID: {userId} (matches Firebase Auth UID)
-// Fields:
-//   - displayName: string (required, 1..100 chars) - user display name
+// Fields (Blueprint Section 3 + backward-compatible profile fields):
+//   - uid: string (required, 1..128 chars, must equal {userId} and request.auth.uid, immutable once set)
 //   - email: string (required, 3..254 chars, valid email format) - user email (PII)
-//   - age: int (optional, nullable, 1..150) - user age
-//   - location: string (optional, nullable, 0..120 chars) - user location (PII)
-//   - phone: string (optional, nullable, empty or 7..25 chars phone format) - user phone (PII)
+//   - displayName: string (required, 1..100 chars) - user display name
+//   - photoUrl: string (optional, nullable, empty or http(s) URL <= 1000 chars) - avatar URL
+//   - fcmTokens: list<string> (optional, nullable, max 20 non-empty tokens, max 8192 total chars) - device push tokens (PII)
+//   - preferences: map (required, strictly contains ONLY the following 3 keys):
+//       - locale: string (required, enum: 'en' | 'es')
+//       - baseCurrency: string (required, 3 uppercase ASCII letters e.g. 'USD', 'CLP', 'EUR', 'ARS')
+//       - gpsPrivacyDefault: string (required, enum: 'exact' | 'cityOnly' | 'stripped')
+//   - followingCount: int (required, 0..10000000, == 0 on create, immutable by client on update)
+//   - followersCount: int (required, 0..10000000, == 0 on create, immutable by client on update)
+//   - age: int (optional, nullable, 1..150) - backward-compatible profile field
+//   - location: string (optional, nullable, 0..120 chars) - backward-compatible profile field (PII)
+//   - phone: string (optional, nullable, empty or 7..25 chars phone format) - backward-compatible profile field (PII)
 //   - createdAt: timestamp (required, recent on create, immutable on update)
 //   - updatedAt: timestamp (required, recent, monotonic non-decreasing)
 // Access:
-//   - Strictly owner-only (`request.auth.uid == userId`) for read, create, update, delete
+//   - Strictly owner-only (`request.auth.uid == userId`) for read, create, and update
 //     to prevent PII exposure. No role/admin fields are permitted.
+//   - `delete` is unconditionally denied (`allow delete: if false`) per Blueprint zero-hard-delete policy.
+//   - Legacy pre-Sprint-1 user docs missing `uid`, `preferences`, `followingCount`, or `followersCount`
+//     may populate them on update, with `uid == userId` and counters initialized strictly to `0`,
+//     after which `uid`, `followingCount`, and `followersCount` remain immutable by clients.
 //
-// Collection: contents
+// Collection: contents (legacy, to be replaced by workspaces/{wsId}/... in Sprint 2)
 // Document ID: {contentId} (auto-generated or client-provided ID)
 // Fields:
 //   - ownerId: string (required, 1..128 chars, must equal request.auth.uid on create, immutable on update)
@@ -148,6 +161,49 @@ service cloud.firestore {
         (url.matches("^https://.+") || url.matches("^http://.+"));
     }
 
+    // Validate optional (omitted, null, or empty) HTTP(S) URL with max length
+    function isValidOptionalUrl(data, field, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string &&
+          (data[field].size() == 0 ||
+            (data[field].size() <= maxLen && isValidUrl(data[field]))));
+    }
+
+    // Validate optional list of non-empty FCM token strings (max 20 items, max 8192 total chars).
+    // Calling `.join('')` also enforces that every list element is strictly a `string`.
+    function isValidOptionalFcmTokens(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is list &&
+          data[field].size() <= 20 &&
+          !('' in data[field]) &&
+          data[field].join('').size() <= 8192);
+    }
+
+    // Validate required user preferences map with strict keys and enum/format constraints
+    function isValidPreferences(prefs) {
+      return prefs is map &&
+        prefs.keys().hasOnly(['locale', 'baseCurrency', 'gpsPrivacyDefault']) &&
+        prefs.keys().hasAll(['locale', 'baseCurrency', 'gpsPrivacyDefault']) &&
+        prefs.locale is string &&
+        prefs.locale in ['en', 'es'] &&
+        prefs.baseCurrency is string &&
+        prefs.baseCurrency.size() == 3 &&
+        prefs.baseCurrency.matches("^[A-Z]{3}$") &&
+        prefs.gpsPrivacyDefault is string &&
+        prefs.gpsPrivacyDefault in ['exact', 'cityOnly', 'stripped'];
+    }
+
+    // Enforce server-managed user counters remain immutable once present,
+    // while allowing legacy pre-Sprint-1 docs to initialize them strictly to 0.
+    function isValidUserCounterOnUpdate(field) {
+      return (field in resource.data &&
+          request.resource.data[field] == resource.data[field]) ||
+        (!(field in resource.data) &&
+          request.resource.data[field] == 0);
+    }
+
     // Validate safe local asset path or HTTP(S) image URL without path traversal
     function isValidImagePath(path) {
       return isValidString(path, 1, 500) &&
@@ -168,10 +224,16 @@ service cloud.firestore {
 
     // Strict schema & type validation for `users/{userId}`
     // Note: Excludes `role`/`isAdmin`/privilege fields to prevent privilege escalation.
-    function isValidUser(data) {
+    function isValidUser(data, userId) {
       return hasOnlyAllowedFields([
-          'displayName',
+          'uid',
           'email',
+          'displayName',
+          'photoUrl',
+          'fcmTokens',
+          'preferences',
+          'followingCount',
+          'followersCount',
           'age',
           'location',
           'phone',
@@ -179,13 +241,25 @@ service cloud.firestore {
           'updatedAt'
         ]) &&
         hasRequiredFields([
-          'displayName',
+          'uid',
           'email',
+          'displayName',
+          'preferences',
+          'followingCount',
+          'followersCount',
           'createdAt',
           'updatedAt'
         ]) &&
-        isValidString(data.displayName, 1, 100) &&
+        isValidString(data.uid, 1, 128) &&
+        data.uid == userId &&
+        data.uid == request.auth.uid &&
         isValidEmail(data.email) &&
+        isValidString(data.displayName, 1, 100) &&
+        isValidOptionalUrl(data, 'photoUrl', 1000) &&
+        isValidOptionalFcmTokens(data, 'fcmTokens') &&
+        isValidPreferences(data.preferences) &&
+        isValidInt(data.followingCount, 0, 10000000) &&
+        isValidInt(data.followersCount, 0, 10000000) &&
         isValidOptionalInt(data, 'age', 1, 150) &&
         isValidOptionalString(data, 'location', 0, 120) &&
         isValidOptionalPhone(data, 'phone') &&
@@ -241,23 +315,30 @@ service cloud.firestore {
     // Collection Rules
     // ===============================================================
 
-    // User profiles (contains PII: email, phone, location) - strictly owner-only
+    // User profiles (contains PII: email, phone, location, fcmTokens) - strictly owner-only.
+    // Hard deletes are forbidden per Blueprint zero-hard-delete policy.
     match /users/{userId} {
       allow read: if isOwner(userId);
 
       allow create: if isOwner(userId) &&
-        isValidUser(request.resource.data) &&
+        isValidUser(request.resource.data, userId) &&
+        uidUnchanged('uid') &&
+        request.resource.data.followingCount == 0 &&
+        request.resource.data.followersCount == 0 &&
         isRecent(request.resource.data.createdAt) &&
         isRecent(request.resource.data.updatedAt) &&
         request.resource.data.updatedAt >= request.resource.data.createdAt;
 
       allow update: if isOwner(userId) &&
-        isValidUser(request.resource.data) &&
+        isValidUser(request.resource.data, userId) &&
+        (!('uid' in resource.data) || uidNotModified('uid')) &&
+        isValidUserCounterOnUpdate('followingCount') &&
+        isValidUserCounterOnUpdate('followersCount') &&
         areImmutableFieldsUnchanged(['createdAt']) &&
         isRecent(request.resource.data.updatedAt) &&
         request.resource.data.updatedAt >= resource.data.updatedAt;
 
-      allow delete: if isOwner(userId);
+      allow delete: if false;
     }
 
     // Content posts - authenticated read, owner-scoped create/update/delete

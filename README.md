@@ -33,6 +33,14 @@ lib/
 
 ## Running Locally & Testing
 
+Generate your local Firebase platform configs (`lib/firebase_options.dart`, `android/app/google-services.json`, and iOS/macOS plists — intentionally gitignored):
+
+```bash
+flutterfire configure --project=rideapp-mmoscoso --platforms=android,ios,web,windows,macos
+```
+
+Then install dependencies, generate localizations, test, and run:
+
 ```bash
 flutter pub get
 flutter gen-l10n

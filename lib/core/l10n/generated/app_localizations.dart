@@ -152,6 +152,18 @@ abstract class AppLocalizations {
   /// **'Copied to clipboard'**
   String get commonCopied;
 
+  /// No description provided for @commonAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get commonAdd;
+
+  /// No description provided for @commonClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get commonClose;
+
   /// No description provided for @workspaceTitle.
   ///
   /// In en, this message translates to:
@@ -380,11 +392,197 @@ abstract class AppLocalizations {
   /// **'Search notes, tags, or lists...'**
   String get notesSearchPlaceholder;
 
+  /// No description provided for @notesNewAction.
+  ///
+  /// In en, this message translates to:
+  /// **'New Note'**
+  String get notesNewAction;
+
+  /// No description provided for @notesCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New Note'**
+  String get notesCreateTitle;
+
+  /// No description provided for @notesEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Note'**
+  String get notesEditTitle;
+
+  /// No description provided for @notesTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get notesTitleLabel;
+
+  /// No description provided for @notesContentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Write markdown note...'**
+  String get notesContentLabel;
+
+  /// No description provided for @notesModeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text Note'**
+  String get notesModeText;
+
+  /// No description provided for @notesModeChecklist.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist'**
+  String get notesModeChecklist;
+
+  /// No description provided for @notesChecklistAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add checklist item...'**
+  String get notesChecklistAddHint;
+
+  /// No description provided for @notesPinnedSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned'**
+  String get notesPinnedSection;
+
+  /// No description provided for @notesOthersSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Others'**
+  String get notesOthersSection;
+
+  /// No description provided for @notesArchivedFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get notesArchivedFilter;
+
+  /// No description provided for @notesActiveFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get notesActiveFilter;
+
+  /// No description provided for @notesAllTags.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get notesAllTags;
+
+  /// No description provided for @notesTagHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add tag'**
+  String get notesTagHint;
+
+  /// No description provided for @notesColorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get notesColorLabel;
+
+  /// No description provided for @notesReminderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get notesReminderLabel;
+
+  /// No description provided for @notesReminderNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminder set'**
+  String get notesReminderNone;
+
+  /// No description provided for @notesReminderClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear reminder'**
+  String get notesReminderClear;
+
+  /// No description provided for @notesMoveWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to Workspace'**
+  String get notesMoveWorkspace;
+
+  /// No description provided for @notesMovedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Note moved to target workspace.'**
+  String get notesMovedSuccess;
+
+  /// No description provided for @notesSoftDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft-delete this note? It will be hidden and preserved for audit.'**
+  String get notesSoftDeleteConfirm;
+
+  /// No description provided for @notesEmptyState.
+  ///
+  /// In en, this message translates to:
+  /// **'No notes in this workspace yet. Tap New Note to capture one.'**
+  String get notesEmptyState;
+
+  /// No description provided for @notesPinTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin note'**
+  String get notesPinTooltip;
+
+  /// No description provided for @notesArchiveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive note'**
+  String get notesArchiveTooltip;
+
   /// No description provided for @voiceListening.
   ///
   /// In en, this message translates to:
   /// **'Listening... speak now'**
   String get voiceListening;
+
+  /// No description provided for @voiceStartTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice to text'**
+  String get voiceStartTooltip;
+
+  /// No description provided for @voiceStopTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop listening'**
+  String get voiceStopTooltip;
+
+  /// No description provided for @voicePrivacyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio is transcribed on-device and purged immediately.'**
+  String get voicePrivacyHint;
+
+  /// No description provided for @voiceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device speech recognition is unavailable on this device.'**
+  String get voiceUnavailable;
+
+  /// No description provided for @syncStatusOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Synced'**
+  String get syncStatusOnline;
+
+  /// No description provided for @syncStatusOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get syncStatusOffline;
+
+  /// No description provided for @syncPendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} queued'**
+  String syncPendingCount(int count);
 
   /// No description provided for @budgetsLedgerTitle.
   ///

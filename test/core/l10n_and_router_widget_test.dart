@@ -6,6 +6,9 @@ import 'package:mocktail/mocktail.dart';
 import 'package:rideapp/features/auth/domain/entities/user_preferences.dart';
 import 'package:rideapp/features/auth/domain/entities/user_profile_entity.dart';
 import 'package:rideapp/features/auth/domain/repositories/auth_repository.dart';
+import 'package:rideapp/features/notes/domain/entities/note_entity.dart';
+import 'package:rideapp/features/notes/domain/repositories/notes_repository.dart';
+import 'package:rideapp/features/notes/domain/repositories/voice_input_service.dart';
 import 'package:rideapp/features/workspaces/domain/entities/public_profile_entity.dart';
 import 'package:rideapp/features/workspaces/domain/entities/workspace_entity.dart';
 import 'package:rideapp/features/workspaces/domain/entities/workspace_invite_entity.dart';
@@ -20,10 +23,16 @@ class MockWorkspacesRepository extends Mock implements WorkspacesRepository {}
 
 class MockSocialRepository extends Mock implements SocialRepository {}
 
+class MockNotesRepository extends Mock implements NotesRepository {}
+
+class MockVoiceInputService extends Mock implements VoiceInputService {}
+
 void main() {
   late MockAuthRepository authRepo;
   late MockWorkspacesRepository workspacesRepo;
   late MockSocialRepository socialRepo;
+  late MockNotesRepository notesRepo;
+  late MockVoiceInputService voiceService;
   late StreamController<AuthSession?> authController;
   late StreamController<UserProfileEntity?> profileController;
 
@@ -65,6 +74,8 @@ void main() {
     authRepo = MockAuthRepository();
     workspacesRepo = MockWorkspacesRepository();
     socialRepo = MockSocialRepository();
+    notesRepo = MockNotesRepository();
+    voiceService = MockVoiceInputService();
     authController = StreamController<AuthSession?>.broadcast();
     profileController = StreamController<UserProfileEntity?>.broadcast();
 
@@ -113,6 +124,11 @@ void main() {
         .thenAnswer((_) => Stream<Set<String>>.value(const <String>{}));
     when(() => socialRepo.watchFollowerIds(any()))
         .thenAnswer((_) => Stream<Set<String>>.value(const <String>{}));
+
+    when(() => notesRepo.watchNotes(any()))
+        .thenAnswer((_) => Stream<List<NoteEntity>>.value(const []));
+    when(() => voiceService.isListening).thenReturn(false);
+    when(() => voiceService.stopAndPurge()).thenAnswer((_) async {});
   });
 
   tearDown(() async {
@@ -125,6 +141,8 @@ void main() {
       authRepository: authRepo,
       workspacesRepository: workspacesRepo,
       socialRepository: socialRepo,
+      notesRepository: notesRepo,
+      voiceInputService: voiceService,
     );
   }
 

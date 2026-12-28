@@ -84,7 +84,16 @@ rules_version = '2';
 //        Access: Member read; owner/admin/editor create & update (+ owner bootstrap batch create); delete denied.
 //
 //    3d. Subcollections: workspaces/{wsId}/notes/{noteId}, expenses/{expenseId}, scores/{scoreId}
-//        Fields: Domain-validated fields + embedded operational metadata (audit, soft-delete, version).
+//        - notes/{noteId} Fields: id (1..128, == noteId, immutable), workspaceId (1..128, == wsId, immutable),
+//            title (string 0..200), content (string 0..20000 markdown), isChecklist (bool),
+//            checklistItems (list <= 100 maps {id, text, isDone}), colorIndex (int 0..15),
+//            tags (list<string> <= 20 non-empty items, <= 1000 total chars),
+//            mediaUrls (list<string> <= 20 non-empty items, <= 20000 total chars),
+//            isPinned (bool), isArchived (bool), reminderAt (optional nullable timestamp),
+//            reminderSentAt (optional nullable timestamp),
+//            + embedded operational metadata (createdBy, createdAt, updatedBy, updatedAt,
+//              deletedBy, deletedAt, isDeleted, version).
+//        - expenses/{expenseId}, scores/{scoreId} Fields: Domain-validated fields + embedded operational metadata.
 //        Access: Member read; owner/admin/editor create & update with optimistic locking; delete denied.
 //
 //    3e. Subcollection: workspaces/{wsId}/budgets/{budgetId}
@@ -718,15 +727,16 @@ service cloud.firestore {
           'id',
           'workspaceId',
           'title',
-          'body',
-          'categoryId',
+          'content',
+          'isChecklist',
+          'checklistItems',
+          'colorIndex',
           'tags',
           'mediaUrls',
-          'locationName',
-          'latitude',
-          'longitude',
-          'gpsPrivacy',
           'isPinned',
+          'isArchived',
+          'reminderAt',
+          'reminderSentAt',
           'createdBy',
           'createdAt',
           'updatedBy',
@@ -738,8 +748,16 @@ service cloud.firestore {
         ]) &&
         hasRequiredFields([
           'id',
+          'workspaceId',
           'title',
-          'body',
+          'content',
+          'isChecklist',
+          'checklistItems',
+          'colorIndex',
+          'tags',
+          'mediaUrls',
+          'isPinned',
+          'isArchived',
           'createdBy',
           'createdAt',
           'updatedBy',
@@ -749,19 +767,20 @@ service cloud.firestore {
         ]) &&
         isValidString(data.id, 1, 128) &&
         data.id == noteId &&
-        isValidOptionalWorkspaceId(data, wsId) &&
-        isValidString(data.title, 1, 200) &&
-        isValidString(data.body, 0, 20000) &&
-        isValidOptionalString(data, 'categoryId', 1, 128) &&
-        isValidOptionalStringList(data, 'tags', 20, 600) &&
-        isValidOptionalStringList(data, 'mediaUrls', 20, 20000) &&
-        isValidOptionalString(data, 'locationName', 0, 160) &&
-        isValidOptionalNumber(data, 'latitude', -90, 90) &&
-        isValidOptionalNumber(data, 'longitude', -180, 180) &&
-        (!('gpsPrivacy' in data) ||
-          data.gpsPrivacy == null ||
-          (data.gpsPrivacy is string && data.gpsPrivacy in ['exact', 'cityOnly', 'stripped'])) &&
-        isValidOptionalBool(data, 'isPinned') &&
+        isValidString(data.workspaceId, 1, 128) &&
+        data.workspaceId == wsId &&
+        isValidString(data.title, 0, 200) &&
+        isValidString(data.content, 0, 20000) &&
+        data.isChecklist is bool &&
+        data.checklistItems is list &&
+        data.checklistItems.size() <= 100 &&
+        isValidInt(data.colorIndex, 0, 15) &&
+        isValidStringList(data.tags, 0, 20, 1000) &&
+        isValidStringList(data.mediaUrls, 0, 20, 20000) &&
+        data.isPinned is bool &&
+        data.isArchived is bool &&
+        isValidOptionalTimestamp(data, 'reminderAt') &&
+        isValidOptionalTimestamp(data, 'reminderSentAt') &&
         isValidEmbeddedFields(data);
     }
 

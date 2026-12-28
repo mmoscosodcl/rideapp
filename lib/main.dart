@@ -8,6 +8,9 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:rideapp/core/constants/app_constants.dart';
 import 'package:rideapp/core/l10n/generated/app_localizations.dart';
 import 'package:rideapp/core/router/app_router.dart';
+import 'package:rideapp/core/services/pending_job.dart';
+import 'package:rideapp/core/services/sync_queue_bloc.dart';
+import 'package:rideapp/core/services/sync_queue_service.dart';
 import 'package:rideapp/core/theme/material_theme.dart';
 import 'package:rideapp/features/auth/data/repositories/firebase_auth_repository.dart';
 import 'package:rideapp/features/auth/domain/repositories/auth_repository.dart';
@@ -15,12 +18,19 @@ import 'package:rideapp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:rideapp/features/auth/presentation/bloc/auth_event.dart';
 import 'package:rideapp/features/auth/presentation/bloc/auth_state.dart';
 import 'package:rideapp/features/auth/presentation/cubit/locale_cubit.dart';
+import 'package:rideapp/features/notes/data/repositories/firebase_notes_repository.dart';
+import 'package:rideapp/features/notes/data/services/device_voice_input_service.dart';
+import 'package:rideapp/features/notes/domain/repositories/notes_repository.dart';
+import 'package:rideapp/features/notes/domain/repositories/voice_input_service.dart';
+import 'package:rideapp/features/notes/presentation/bloc/notes_bloc.dart';
+import 'package:rideapp/features/notes/presentation/bloc/notes_event.dart';
 import 'package:rideapp/features/workspaces/data/repositories/firebase_social_repository.dart';
 import 'package:rideapp/features/workspaces/data/repositories/firebase_workspaces_repository.dart';
 import 'package:rideapp/features/workspaces/domain/repositories/social_repository.dart';
 import 'package:rideapp/features/workspaces/domain/repositories/workspaces_repository.dart';
 import 'package:rideapp/features/workspaces/presentation/bloc/workspaces_bloc.dart';
 import 'package:rideapp/features/workspaces/presentation/bloc/workspaces_event.dart';
+import 'package:rideapp/features/workspaces/presentation/bloc/workspaces_state.dart';
 import 'package:rideapp/features/workspaces/presentation/cubit/social_cubit.dart';
 import 'package:rideapp/firebase_options.dart';
 
@@ -37,8 +47,14 @@ Future<void> main() async {
   );
 
   await Hive.initFlutter();
+  if (!Hive.isAdapterRegistered(0)) {
+    Hive.registerAdapter(PendingJobAdapter());
+  }
   final preferencesBox = await Hive.openBox<dynamic>(
     AppConstants.preferencesBoxName,
+  );
+  final syncQueueBox = await Hive.openBox<PendingJob>(
+    SyncQueueService.boxName,
   );
 
   runApp(
@@ -46,6 +62,9 @@ Future<void> main() async {
       authRepository: FirebaseAuthRepository(),
       workspacesRepository: FirebaseWorkspacesRepository(),
       socialRepository: FirebaseSocialRepository(),
+      notesRepository: FirebaseNotesRepository(),
+      voiceInputService: DeviceVoiceInputService(),
+      syncQueueService: SyncQueueService(box: syncQueueBox),
       preferencesBox: preferencesBox,
     ),
   );
@@ -57,12 +76,18 @@ class RideApp extends StatefulWidget {
     required this.authRepository,
     required this.workspacesRepository,
     required this.socialRepository,
+    required this.notesRepository,
+    required this.voiceInputService,
+    SyncQueueService? syncQueueService,
     this.preferencesBox,
-  });
+  }) : _syncQueueService = syncQueueService;
 
   final AuthRepository authRepository;
   final WorkspacesRepository workspacesRepository;
   final SocialRepository socialRepository;
+  final NotesRepository notesRepository;
+  final VoiceInputService voiceInputService;
+  final SyncQueueService? _syncQueueService;
   final Box<dynamic>? preferencesBox;
 
   @override
@@ -73,6 +98,8 @@ class _RideAppState extends State<RideApp> {
   late final AuthBloc _authBloc;
   late final WorkspacesBloc _workspacesBloc;
   late final SocialCubit _socialCubit;
+  late final NotesBloc _notesBloc;
+  late final SyncQueueBloc _syncQueueBloc;
   late final LocaleCubit _localeCubit;
   late final GoRouter _router;
 
@@ -85,6 +112,10 @@ class _RideAppState extends State<RideApp> {
       workspacesRepository: widget.workspacesRepository,
     );
     _socialCubit = SocialCubit(socialRepository: widget.socialRepository);
+    _notesBloc = NotesBloc(notesRepository: widget.notesRepository);
+    _syncQueueBloc = SyncQueueBloc(
+      queueService: widget._syncQueueService ?? SyncQueueService(),
+    )..add(const SyncQueueStarted());
     _localeCubit = LocaleCubit(preferencesBox: widget.preferencesBox);
     _router = createAppRouter(_authBloc);
   }
@@ -95,6 +126,8 @@ class _RideAppState extends State<RideApp> {
     _authBloc.close();
     _workspacesBloc.close();
     _socialCubit.close();
+    _notesBloc.close();
+    _syncQueueBloc.close();
     _localeCubit.close();
     super.dispose();
   }
@@ -126,6 +159,7 @@ class _RideAppState extends State<RideApp> {
       }
     } else if (state.status == AuthStatus.unauthenticated) {
       _workspacesBloc.add(const WorkspacesCleared());
+      _notesBloc.add(const NotesCleared());
       _socialCubit.clear();
     }
   }
@@ -144,12 +178,20 @@ class _RideAppState extends State<RideApp> {
         RepositoryProvider<SocialRepository>.value(
           value: widget.socialRepository,
         ),
+        RepositoryProvider<NotesRepository>.value(
+          value: widget.notesRepository,
+        ),
+        RepositoryProvider<VoiceInputService>.value(
+          value: widget.voiceInputService,
+        ),
       ],
       child: MultiBlocProvider(
         providers: [
           BlocProvider<AuthBloc>.value(value: _authBloc),
           BlocProvider<WorkspacesBloc>.value(value: _workspacesBloc),
           BlocProvider<SocialCubit>.value(value: _socialCubit),
+          BlocProvider<NotesBloc>.value(value: _notesBloc),
+          BlocProvider<SyncQueueBloc>.value(value: _syncQueueBloc),
           BlocProvider<LocaleCubit>.value(value: _localeCubit),
         ],
         child: MultiBlocListener(
@@ -169,6 +211,18 @@ class _RideAppState extends State<RideApp> {
                 final savedLocale = state.profile?.preferences.locale;
                 if (savedLocale != null) {
                   _localeCubit.setLocaleCode(savedLocale);
+                }
+              },
+            ),
+            BlocListener<WorkspacesBloc, WorkspacesState>(
+              listenWhen: (prev, curr) =>
+                  prev.activeWorkspace?.id != curr.activeWorkspace?.id,
+              listener: (context, state) {
+                final wsId = state.activeWorkspace?.id;
+                if (wsId != null) {
+                  _notesBloc.add(NotesWorkspaceSubscribed(wsId));
+                } else {
+                  _notesBloc.add(const NotesCleared());
                 }
               },
             ),

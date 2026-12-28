@@ -8,6 +8,8 @@ import 'package:rideapp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:rideapp/features/auth/presentation/bloc/auth_state.dart';
 import 'package:rideapp/features/auth/presentation/screens/auth_screen.dart';
 import 'package:rideapp/features/auth/presentation/screens/profile_screen.dart';
+import 'package:rideapp/features/notes/presentation/screens/note_editor_screen.dart';
+import 'package:rideapp/features/notes/presentation/screens/notes_list_screen.dart';
 import 'package:rideapp/features/workspaces/presentation/screens/accept_invite_screen.dart';
 import 'package:rideapp/features/workspaces/presentation/screens/community_social_screen.dart';
 import 'package:rideapp/features/workspaces/presentation/screens/workspace_detail_screen.dart';
@@ -108,6 +110,13 @@ GoRouter createAppRouter(AuthBloc authBloc) {
                           token: state.uri.queryParameters['token'] ?? '',
                         ),
                       ),
+                      GoRoute(
+                        path: 'notes/:noteId',
+                        builder: (context, state) => NoteEditorScreen(
+                          workspaceId: state.pathParameters['wsId']!,
+                          noteId: state.pathParameters['noteId'],
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -118,15 +127,7 @@ GoRouter createAppRouter(AuthBloc authBloc) {
             routes: [
               GoRoute(
                 path: '/notes',
-                builder: (context, state) {
-                  final l10n = AppLocalizations.of(context);
-                  return ModulePlaceholderScreen(
-                    title: l10n.notesTitle,
-                    subtitle: l10n.notesSearchPlaceholder,
-                    icon: Icons.note_alt_outlined,
-                    sprintBadge: 'Sprint 3',
-                  );
-                },
+                builder: (context, state) => const NotesListScreen(),
               ),
             ],
           ),

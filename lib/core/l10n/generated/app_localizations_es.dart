@@ -36,6 +36,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get commonCopied => 'Copiado al portapapeles';
 
   @override
+  String get commonAdd => 'Agregar';
+
+  @override
+  String get commonClose => 'Cerrar';
+
+  @override
   String get workspaceTitle => 'Espacios de Trabajo';
 
   @override
@@ -154,7 +160,106 @@ class AppLocalizationsEs extends AppLocalizations {
   String get notesSearchPlaceholder => 'Buscar notas, etiquetas o listas...';
 
   @override
+  String get notesNewAction => 'Nueva Nota';
+
+  @override
+  String get notesCreateTitle => 'Nueva Nota';
+
+  @override
+  String get notesEditTitle => 'Editar Nota';
+
+  @override
+  String get notesTitleLabel => 'Título';
+
+  @override
+  String get notesContentLabel => 'Escribe una nota en markdown...';
+
+  @override
+  String get notesModeText => 'Texto';
+
+  @override
+  String get notesModeChecklist => 'Lista de tareas';
+
+  @override
+  String get notesChecklistAddHint => 'Agregar tarea...';
+
+  @override
+  String get notesPinnedSection => 'Fijadas';
+
+  @override
+  String get notesOthersSection => 'Otras';
+
+  @override
+  String get notesArchivedFilter => 'Archivadas';
+
+  @override
+  String get notesActiveFilter => 'Activas';
+
+  @override
+  String get notesAllTags => 'Todas';
+
+  @override
+  String get notesTagHint => 'Agregar etiqueta';
+
+  @override
+  String get notesColorLabel => 'Color';
+
+  @override
+  String get notesReminderLabel => 'Recordatorio';
+
+  @override
+  String get notesReminderNone => 'Sin recordatorio';
+
+  @override
+  String get notesReminderClear => 'Quitar recordatorio';
+
+  @override
+  String get notesMoveWorkspace => 'Mover a Espacio';
+
+  @override
+  String get notesMovedSuccess => 'Nota movida al espacio destino.';
+
+  @override
+  String get notesSoftDeleteConfirm =>
+      '¿Eliminar lógicamente esta nota? Se ocultará y quedará en auditoría.';
+
+  @override
+  String get notesEmptyState =>
+      'Aún no hay notas en este espacio. Toca Nueva Nota para crear una.';
+
+  @override
+  String get notesPinTooltip => 'Fijar nota';
+
+  @override
+  String get notesArchiveTooltip => 'Archivar nota';
+
+  @override
   String get voiceListening => 'Escuchando... hable ahora';
+
+  @override
+  String get voiceStartTooltip => 'Voz a texto';
+
+  @override
+  String get voiceStopTooltip => 'Detener dictado';
+
+  @override
+  String get voicePrivacyHint =>
+      'El audio se transcribe en el dispositivo y se borra al instante.';
+
+  @override
+  String get voiceUnavailable =>
+      'El reconocimiento de voz no está disponible en este dispositivo.';
+
+  @override
+  String get syncStatusOnline => 'Sincronizado';
+
+  @override
+  String get syncStatusOffline => 'Sin conexión';
+
+  @override
+  String syncPendingCount(int count) {
+    return '$count en cola';
+  }
 
   @override
   String get budgetsLedgerTitle => 'Gastos y Balances';

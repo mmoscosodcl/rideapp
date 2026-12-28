@@ -36,6 +36,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonCopied => 'Copied to clipboard';
 
   @override
+  String get commonAdd => 'Add';
+
+  @override
+  String get commonClose => 'Close';
+
+  @override
   String get workspaceTitle => 'Workspaces';
 
   @override
@@ -154,7 +160,106 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notesSearchPlaceholder => 'Search notes, tags, or lists...';
 
   @override
+  String get notesNewAction => 'New Note';
+
+  @override
+  String get notesCreateTitle => 'New Note';
+
+  @override
+  String get notesEditTitle => 'Edit Note';
+
+  @override
+  String get notesTitleLabel => 'Title';
+
+  @override
+  String get notesContentLabel => 'Write markdown note...';
+
+  @override
+  String get notesModeText => 'Text Note';
+
+  @override
+  String get notesModeChecklist => 'Checklist';
+
+  @override
+  String get notesChecklistAddHint => 'Add checklist item...';
+
+  @override
+  String get notesPinnedSection => 'Pinned';
+
+  @override
+  String get notesOthersSection => 'Others';
+
+  @override
+  String get notesArchivedFilter => 'Archived';
+
+  @override
+  String get notesActiveFilter => 'Active';
+
+  @override
+  String get notesAllTags => 'All';
+
+  @override
+  String get notesTagHint => 'Add tag';
+
+  @override
+  String get notesColorLabel => 'Color';
+
+  @override
+  String get notesReminderLabel => 'Reminder';
+
+  @override
+  String get notesReminderNone => 'No reminder set';
+
+  @override
+  String get notesReminderClear => 'Clear reminder';
+
+  @override
+  String get notesMoveWorkspace => 'Move to Workspace';
+
+  @override
+  String get notesMovedSuccess => 'Note moved to target workspace.';
+
+  @override
+  String get notesSoftDeleteConfirm =>
+      'Soft-delete this note? It will be hidden and preserved for audit.';
+
+  @override
+  String get notesEmptyState =>
+      'No notes in this workspace yet. Tap New Note to capture one.';
+
+  @override
+  String get notesPinTooltip => 'Pin note';
+
+  @override
+  String get notesArchiveTooltip => 'Archive note';
+
+  @override
   String get voiceListening => 'Listening... speak now';
+
+  @override
+  String get voiceStartTooltip => 'Voice to text';
+
+  @override
+  String get voiceStopTooltip => 'Stop listening';
+
+  @override
+  String get voicePrivacyHint =>
+      'Audio is transcribed on-device and purged immediately.';
+
+  @override
+  String get voiceUnavailable =>
+      'On-device speech recognition is unavailable on this device.';
+
+  @override
+  String get syncStatusOnline => 'Synced';
+
+  @override
+  String get syncStatusOffline => 'Offline';
+
+  @override
+  String syncPendingCount(int count) {
+    return '$count queued';
+  }
 
   @override
   String get budgetsLedgerTitle => 'Expenses & Balances';

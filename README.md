@@ -1,6 +1,6 @@
 # rideapp
 
-Cross-platform Flutter application built with **Clean Architecture**, **BLoC**, **GoRouter**, **i18n (`en` / `es`)**, and **Firebase** (`rideapp-mmoscoso`).
+Cross-platform Flutter application built with **Clean Architecture**, **BLoC**, **GoRouter**, **i18n (`en` / `es`)**, **Hive Offline Sync Queue**, and **Firebase** (`rideapp-mmoscoso`).
 
 ## Firebase Backend
 
@@ -9,7 +9,7 @@ Cross-platform Flutter application built with **Clean Architecture**, **BLoC**, 
 | **Firebase Project** | `rideapp` (`rideapp-mmoscoso`) |
 | **Authentication Providers** | Email/Password, Google Sign-In, Anonymous |
 | **Database** | Cloud Firestore — `(default)` Standard edition (`us-central1`, offline persistence enabled) |
-| **Security Rules** | [`firestore.rules`](firestore.rules) (multi-tenant workspace RBAC, server-verified single-use invites, PII separation `users/{uid}` vs `public_profiles/{uid}`, optimistic locking `version`, zero hard deletes on operational collections, default-deny) |
+| **Security Rules** | [`firestore.rules`](firestore.rules) (multi-tenant workspace RBAC, server-verified single-use invites, PII separation `users/{uid}` vs `public_profiles/{uid}`, validated `notes` checklists/reminders, optimistic locking `version`, zero hard deletes on operational collections, default-deny) |
 
 ## Architecture (Clean Architecture + Feature-First)
 
@@ -21,10 +21,12 @@ lib/
 │   ├── l10n/              # Typed ARB localization (app_en.arb, app_es.arb)
 │   ├── presentation/      # 5-tab Material 3 AppShell
 │   ├── router/            # GoRouter declarative routes & AuthBloc redirect guards
+│   ├── services/          # Sprint 3: Hive PendingJob FIFO SyncQueueService & SyncQueueBloc
 │   └── theme/             # Material 3 light/dark themes
 ├── features/
 │   ├── auth/              # Sprint 1: AuthBloc, LocaleCubit, AuthScreen, ProfileScreen
-│   └── workspaces/        # Sprint 2: WorkspacesBloc, RBAC, QR Invites, Active Presence, SocialCubit
+│   ├── workspaces/        # Sprint 2: WorkspacesBloc, RBAC, QR Invites, Active Presence, SocialCubit
+│   └── notes/             # Sprint 3: NotesBloc, Reorderable Checklists, Bilingual Voice-to-Text, Portability
 ├── firebase_options.dart
 └── main.dart
 ```
@@ -48,11 +50,22 @@ npx -y firebase-tools@latest deploy --only auth
 
 ## Sprint Progress & Happy-Path Screenshots
 
+### Sprint 3 — Notes, Reorderable Checklists, Voice-to-Text (`en`/`es`) & Hive Offline Sync Queue
+- Persistent Hive FIFO offline sync queue (`PendingJob` + `SyncQueueService` + `SyncQueueBloc`) listening to `connectivity_plus` for automatic online draining with retry eviction.
+- Workspace-scoped Notes (`workspaces/{wsId}/notes/{noteId}`): Markdown text notes & reorderable checklists, pinning, 7-color tinting, tags, search, archive toggle, temporal reminders (`reminderAt`), audit-safe soft delete, and atomic cross-workspace note migration (`Move to Workspace`).
+- On-device bilingual (`en_US` / `es_ES`) Voice-to-Text via `speech_to_text` (`DeviceVoiceInputService`) with immediate transient buffer purging and zero retained audio files.
+- **Verification:** `flutter analyze` (0 issues), `flutter test` (**36/36 passed**), hardened Sprint 3 `isValidNote` rules deployed live, `Pixel_10` Android emulator happy path verified.
+
+| 1. Checklist Editor (`Pin`, `Mic`, `#gear`) | 2. Notes List (`Pinned`, `Synced`, Live Toggle) | 3. Live Tag Filter (`#gear`) | 4. Cross-Workspace Portability |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/sprint-03/01_notes_editor_checklist.png" alt="Checklist Note Editor" width="200" /> | <img src="docs/sprint-03/02_notes_list_pinned.png" alt="Notes List Pinned" width="200" /> | <img src="docs/sprint-03/03_notes_tag_filter.png" alt="Notes Tag Filter" width="200" /> | <img src="docs/sprint-03/04_note_move_workspace.png" alt="Move Note to Workspace" width="200" /> |
+
+---
+
 ### Sprint 2 — Workspaces, RBAC, QR Invites, Active Presence & Social Graph
 - Multi-tenant Workspaces (`personal`, `family`, `group`) with automatic default `Personal` workspace bootstrap, atomic `WriteBatch` creation (workspace + owner member + default categories), and audit-safe soft-delete (`isDeleted: true`, `version + 1`).
 - Role-Based Access Control (`owner`, `admin`, `editor`, `viewer`), live active editor presence (`activeEditors` map heartbeat), dynamic invite QR codes (`qr_flutter`) + `/workspaces/:wsId/join` deep-link route, and asymmetrical Social Graph (`public_profiles`, `following`/`followers`).
-- Hardened multi-tenant [firestore.rules](firestore.rules) deployed live to `rideapp-mmoscoso`.
-- **Verification:** `flutter analyze` (0 issues), `flutter test` (**26/26 passed**), live Android emulator (`Pixel_10`) happy path verified.
+- **Verification:** `flutter analyze` (0 issues), `flutter test` (26/26 passed), live Android emulator (`Pixel_10`) happy path verified.
 
 | 1. Workspaces & Presence | 2. Create Workspace | 3. Members & RBAC |
 | :---: | :---: | :---: |

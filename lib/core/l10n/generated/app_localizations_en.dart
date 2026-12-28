@@ -519,6 +519,77 @@ class AppLocalizationsEn extends AppLocalizations {
   String get attentionCenterTitle => 'Attention Center';
 
   @override
+  String get attentionFilterAll => 'All';
+
+  @override
+  String get attentionFilterBudgets => 'Budgets';
+
+  @override
+  String get attentionFilterNotes => 'Reminders';
+
+  @override
+  String get attentionFilterSocial => 'Social';
+
+  @override
+  String get attentionMarkAllRead => 'Mark all read';
+
+  @override
+  String get attentionEmptyState =>
+      'You\'re all caught up! No notifications yet.';
+
+  @override
+  String attentionUnreadBadge(int count) {
+    return '$count unread';
+  }
+
+  @override
+  String get attentionSimulateAlert => 'Sync Workspace Alerts';
+
+  @override
+  String get auditTrailTitle => 'Workspace Audit Trail';
+
+  @override
+  String get auditTrailAction => 'View Audit Trail';
+
+  @override
+  String get auditTrailSubtitle =>
+      'Immutable history of workspace changes & soft deletes';
+
+  @override
+  String get auditTrailEmptyState =>
+      'No audit entries recorded in this workspace yet.';
+
+  @override
+  String get auditTrailServerBadge => 'Server Ledger';
+
+  @override
+  String get auditTrailEmbeddedBadge => 'Embedded Audit';
+
+  @override
+  String get auditFilterAll => 'All';
+
+  @override
+  String get auditFilterNotes => 'Notes';
+
+  @override
+  String get auditFilterBudgets => 'Budgets';
+
+  @override
+  String get auditFilterExpenses => 'Expenses';
+
+  @override
+  String get auditFilterScores => 'Scores';
+
+  @override
+  String get auditOperationCreate => 'CREATE';
+
+  @override
+  String get auditOperationUpdate => 'UPDATE';
+
+  @override
+  String get auditOperationSoftDelete => 'SOFT_DELETE';
+
+  @override
   String get authSignIn => 'Sign In';
 
   @override

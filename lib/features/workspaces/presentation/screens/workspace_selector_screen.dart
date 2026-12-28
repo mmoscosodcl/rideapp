@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rideapp/core/constants/app_constants.dart';
 import 'package:rideapp/core/l10n/generated/app_localizations.dart';
+import 'package:rideapp/features/attention_center/presentation/bloc/notifications_bloc.dart';
+import 'package:rideapp/features/attention_center/presentation/bloc/notifications_state.dart';
 import 'package:rideapp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:rideapp/features/workspaces/domain/entities/workspace_entity.dart';
 import 'package:rideapp/features/workspaces/presentation/bloc/workspaces_bloc.dart';
@@ -78,10 +80,19 @@ class WorkspaceSelectorScreen extends StatelessWidget {
             tooltip: l10n.socialCommunityTitle,
             onPressed: () => context.push('/community'),
           ),
-          IconButton(
-            icon: const Icon(Icons.notifications_outlined),
-            tooltip: l10n.attentionCenterTitle,
-            onPressed: () => context.push('/attention-center'),
+          BlocBuilder<NotificationsBloc, NotificationsState>(
+            builder: (context, notifState) {
+              return IconButton(
+                key: const Key('workspaces_attention_button'),
+                icon: Badge(
+                  isLabelVisible: notifState.unreadCount > 0,
+                  label: Text('${notifState.unreadCount}'),
+                  child: const Icon(Icons.notifications_outlined),
+                ),
+                tooltip: l10n.attentionCenterTitle,
+                onPressed: () => context.push('/attention-center'),
+              );
+            },
           ),
         ],
       ),

@@ -172,6 +172,35 @@
   "mediaGpsEmptyLibrary": "Capture or load a photo to inspect live GPS watermarking and privacy redaction.",
   "mediaGpsStorageModeLocal": "Local Device Storage (Spark-free)",
   "attentionCenterTitle": "Attention Center",
+  "attentionFilterAll": "All",
+  "attentionFilterBudgets": "Budgets",
+  "attentionFilterNotes": "Reminders",
+  "attentionFilterSocial": "Social",
+  "attentionMarkAllRead": "Mark all read",
+  "attentionEmptyState": "You're all caught up! No notifications yet.",
+  "attentionUnreadBadge": "{count} unread",
+  "@attentionUnreadBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attentionSimulateAlert": "Sync Workspace Alerts",
+  "auditTrailTitle": "Workspace Audit Trail",
+  "auditTrailAction": "View Audit Trail",
+  "auditTrailSubtitle": "Immutable history of workspace changes & soft deletes",
+  "auditTrailEmptyState": "No audit entries recorded in this workspace yet.",
+  "auditTrailServerBadge": "Server Ledger",
+  "auditTrailEmbeddedBadge": "Embedded Audit",
+  "auditFilterAll": "All",
+  "auditFilterNotes": "Notes",
+  "auditFilterBudgets": "Budgets",
+  "auditFilterExpenses": "Expenses",
+  "auditFilterScores": "Scores",
+  "auditOperationCreate": "CREATE",
+  "auditOperationUpdate": "UPDATE",
+  "auditOperationSoftDelete": "SOFT_DELETE",
   "authSignIn": "Sign In",
   "authCreateAccount": "Create Account",
   "authSignInSubtitle": "Sign in with your account",

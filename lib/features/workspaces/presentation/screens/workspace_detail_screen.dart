@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:rideapp/core/l10n/generated/app_localizations.dart';
 import 'package:rideapp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:rideapp/features/workspaces/domain/entities/workspace_entity.dart';
@@ -340,6 +341,26 @@ class _WorkspaceDetailScreenState extends State<WorkspaceDetailScreen> {
                         ],
                       ),
                     ),
+                    if (myRole.canViewAuditLogs) ...[
+                      const SizedBox(height: 12),
+                      Card(
+                        child: ListTile(
+                          key: const Key('workspace_audit_trail_tile'),
+                          leading: Icon(
+                            Icons.fact_check_outlined,
+                            color: theme.colorScheme.primary,
+                          ),
+                          title: Text(
+                            l10n.auditTrailAction,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          subtitle: Text(l10n.auditTrailSubtitle),
+                          trailing: const Icon(Icons.chevron_right),
+                          onTap: () =>
+                              context.push('/workspaces/${workspace.id}/audit'),
+                        ),
+                      ),
+                    ],
                     if (myRole.canDeleteWorkspace &&
                         workspace.type != WorkspaceType.personal) ...[
                       const SizedBox(height: 20),

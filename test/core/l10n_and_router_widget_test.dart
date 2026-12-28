@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:rideapp/features/attention_center/domain/entities/audit_entry_entity.dart';
+import 'package:rideapp/features/attention_center/domain/entities/notification_item_entity.dart';
+import 'package:rideapp/features/attention_center/domain/repositories/attention_center_repository.dart';
 import 'package:rideapp/features/auth/domain/entities/user_preferences.dart';
 import 'package:rideapp/features/auth/domain/entities/user_profile_entity.dart';
 import 'package:rideapp/features/auth/domain/repositories/auth_repository.dart';
@@ -36,6 +39,9 @@ class MockBudgetsRepository extends Mock implements BudgetsRepository {}
 
 class MockScoresRepository extends Mock implements ScoresRepository {}
 
+class MockAttentionCenterRepository extends Mock
+    implements AttentionCenterRepository {}
+
 class MockVoiceInputService extends Mock implements VoiceInputService {}
 
 void main() {
@@ -45,6 +51,7 @@ void main() {
   late MockNotesRepository notesRepo;
   late MockBudgetsRepository budgetsRepo;
   late MockScoresRepository scoresRepo;
+  late MockAttentionCenterRepository attentionRepo;
   late MockVoiceInputService voiceService;
   late StreamController<AuthSession?> authController;
   late StreamController<UserProfileEntity?> profileController;
@@ -90,6 +97,7 @@ void main() {
     notesRepo = MockNotesRepository();
     budgetsRepo = MockBudgetsRepository();
     scoresRepo = MockScoresRepository();
+    attentionRepo = MockAttentionCenterRepository();
     voiceService = MockVoiceInputService();
     authController = StreamController<AuthSession?>.broadcast();
     profileController = StreamController<UserProfileEntity?>.broadcast();
@@ -155,6 +163,12 @@ void main() {
         .thenAnswer((_) => Stream<List<ScoreEntity>>.value(const []));
     when(() => scoresRepo.watchPublicScores())
         .thenAnswer((_) => Stream<List<ScoreEntity>>.value(const []));
+    when(() => attentionRepo.watchNotifications(any()))
+        .thenAnswer((_) => Stream<List<NotificationItemEntity>>.value(const []));
+    when(() => attentionRepo.watchServerAuditLogs(any()))
+        .thenAnswer((_) => Stream<List<AuditEntryEntity>>.value(const []));
+    when(() => attentionRepo.loadEmbeddedAuditEntries(any()))
+        .thenAnswer((_) async => const <AuditEntryEntity>[]);
     when(() => voiceService.isListening).thenReturn(false);
     when(() => voiceService.stopAndPurge()).thenAnswer((_) async {});
   });
@@ -172,6 +186,7 @@ void main() {
       notesRepository: notesRepo,
       budgetsRepository: budgetsRepo,
       scoresRepository: scoresRepo,
+      attentionCenterRepository: attentionRepo,
       voiceInputService: voiceService,
     );
   }

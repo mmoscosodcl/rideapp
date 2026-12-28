@@ -9,7 +9,8 @@ Cross-platform Flutter application built with **Clean Architecture**, **BLoC**, 
 | **Firebase Project** | `rideapp` (`rideapp-mmoscoso`) |
 | **Authentication Providers** | Email/Password, Google Sign-In, Anonymous |
 | **Database** | Cloud Firestore — `(default)` Standard edition (`us-central1`, offline persistence enabled) |
-| **Security Rules** | [`firestore.rules`](firestore.rules) (multi-tenant workspace RBAC, server-verified single-use invites, PII separation `users/{uid}` vs `public_profiles/{uid}`, validated `notes` checklists/reminders, optimistic locking `version`, zero hard deletes on operational collections, default-deny) |
+| **Security Rules & Indexes** | [`firestore.rules`](firestore.rules) & [`firestore.indexes.json`](firestore.indexes.json) (multi-tenant workspace RBAC, server-verified single-use invites, PII separation `users/{uid}` vs `public_profiles/{uid}`, validated `notes`/`budgets`/`expenses`/`settlements`/`scores`/`notifications`, optimistic locking `version`, zero hard deletes on operational collections, `notes` reminder `COLLECTION_GROUP` index, default-deny) |
+| **Cloud Functions (2nd Gen)** | [`functions/`](functions/) — TypeScript Node 20 suite (7 Blueprint Section 7 triggers in `us-central1`, Spark-safe locally compiled & tested; deployable in 1 command if upgraded to Blaze) |
 
 ## Architecture (Clean Architecture + Feature-First)
 
@@ -26,9 +27,14 @@ lib/
 ├── features/
 │   ├── auth/              # Sprint 1: AuthBloc, LocaleCubit, AuthScreen, ProfileScreen
 │   ├── workspaces/        # Sprint 2: WorkspacesBloc, RBAC, QR Invites, Active Presence, SocialCubit
-│   └── notes/             # Sprint 3: NotesBloc, Reorderable Checklists, Bilingual Voice-to-Text, Portability
+│   ├── notes/             # Sprint 3: NotesBloc, Reorderable Checklists, Bilingual Voice-to-Text, Portability
+│   ├── budgets/           # Sprint 4: BudgetsBloc, Multi-Currency Splits, Debt Simplifier, Settlements
+│   ├── media_gps/         # Sprint 5: MediaGpsBloc, Geohash, 3-Tier Privacy Redaction, Local Dual Media
+│   ├── scores/            # Sprint 6: ScoresBloc, Weighted Rubrics, Branded PNG/Markdown Sharing, /s/:id
+│   └── attention_center/  # Sprint 7: NotificationsBloc, Deep-Link Resolver, Workspace Audit Trail Viewer
 ├── firebase_options.dart
 └── main.dart
+functions/                 # Sprint 7: 2nd Gen TypeScript Cloud Functions (us-central1, Spark-safe)
 ```
 
 ## Running Locally & Testing
@@ -49,14 +55,39 @@ flutter test
 flutter run
 ```
 
-Deploy Firestore rules/indexes or Auth config via Firebase CLI:
+Deploy Firestore rules/indexes, Auth config, or (on Blaze) Cloud Functions via Firebase CLI:
 
 ```bash
-npx -y firebase-tools@latest deploy --only firestore:rules
+npx -y firebase-tools@latest deploy --only firestore:rules,firestore:indexes
 npx -y firebase-tools@latest deploy --only auth
+# Optional (requires Blaze plan): deploy the 7 pre-built 2nd Gen Cloud Functions
+npx -y firebase-tools@latest deploy --only functions
+```
+
+Run Cloud Functions TypeScript build & unit tests locally (100% Spark-free):
+
+```bash
+cd functions && npm install && npm test
 ```
 
 ## Sprint Progress & Happy-Path Screenshots
+
+### Sprint 7 (Final Sprint) — Attention Center, Workspace Audit Trail & Cloud Functions 2nd Gen (Spark-Safe)
+- **Flutter Attention Center & Deep-Link Router (`lib/features/attention_center/`):**
+  - `NotificationsBloc` + `FirebaseAttentionCenterRepository` (`users/{uid}/notifications/{notificationId}` live stream, single/bulk mark-as-read, live unread `Badge` on the Workspaces AppBar bell icon, and Spark-safe **Sync Workspace Alerts** projecting real workspace budget threshold alerts, recorded settlements, note reminders, and social follower updates into Firestore).
+  - `NotificationRouteResolver` mapping every notification type (`NOTE_REMINDER`, `BUDGET_ALERT`, `SETTLEMENT_RECORDED`, `WORKSPACE_INVITE`, `NEW_FOLLOWER`) to its exact GoRouter destination (`/workspaces/:wsId/notes/:noteId`, `/budgets`, `/workspaces/:wsId/join`, `/community`).
+  - `AuditTrailScreen` (`/workspaces/:wsId/audit`, Owner/Admin Settings entry) reading server-written `audit_logs` and seamlessly synthesizing embedded audit metadata across `notes`, `budgets`, `expenses`, `settlements`, and `scores` (including `SOFT_DELETE` tombstones and version numbers) while on Spark.
+- **2nd Gen TypeScript Cloud Functions Suite (`functions/`):**
+  - All 7 Blueprint Section 7 functions implemented and tested locally in `us-central1`: `syncPublicScore`, `auditWorkspaceChanges`, `onFollowingWrite`, `dispatchNoteReminders` (`every 1 minutes`), `onWorkspaceInviteCreated`, `onSettlementCreated`, and `onNewFollowerNotification`, backed by pure unit-tested helpers in `functions/src/logic.ts`.
+- **Android & Firestore Infrastructure:**
+  - Added `rideapp_attention_channel` default FCM notification channel metadata to `AndroidManifest.xml`, deployed the `notes` `COLLECTION_GROUP` composite reminder index (`firestore.indexes.json`), and deployed hardened `users/{uid}/notifications` rules (`firestore.rules`) live to `rideapp-mmoscoso`.
+- **Verification:** `flutter analyze` (0 issues), `flutter test` (**78/78 passed**), `cd functions && npm test` (**tsc 0 errors, 4/4 passed**), `firebase deploy --only firestore:rules,firestore:indexes` released live, `Pixel_10` end-to-end happy path verified.
+
+| 1. Attention Center Inbox (`5 unread`, Live Sync) | 2. 1-Tap Deep Link (`Budget Exceeded → /budgets`) | 3. Workspace Audit Trail (`CREATE` & `SOFT_DELETE`) |
+| :---: | :---: | :---: |
+| <img src="docs/sprint-07/01_attention_center_inbox.png" alt="Attention Center Inbox" width="220" /> | <img src="docs/sprint-07/02_notification_deep_link.png" alt="Notification Deep Link to Budgets" width="220" /> | <img src="docs/sprint-07/03_audit_trail_log.png" alt="Workspace Audit Trail" width="220" /> |
+
+---
 
 ### Sprint 6 — Scores, Custom Weighted Rubrics & Branded Hybrid Sharing
 - Pure domain scoring & export engines (`lib/features/scores/domain/`):

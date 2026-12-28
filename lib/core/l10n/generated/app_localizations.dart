@@ -1088,6 +1088,138 @@ abstract class AppLocalizations {
   /// **'Attention Center'**
   String get attentionCenterTitle;
 
+  /// No description provided for @attentionFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get attentionFilterAll;
+
+  /// No description provided for @attentionFilterBudgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Budgets'**
+  String get attentionFilterBudgets;
+
+  /// No description provided for @attentionFilterNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get attentionFilterNotes;
+
+  /// No description provided for @attentionFilterSocial.
+  ///
+  /// In en, this message translates to:
+  /// **'Social'**
+  String get attentionFilterSocial;
+
+  /// No description provided for @attentionMarkAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all read'**
+  String get attentionMarkAllRead;
+
+  /// No description provided for @attentionEmptyState.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all caught up! No notifications yet.'**
+  String get attentionEmptyState;
+
+  /// No description provided for @attentionUnreadBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unread'**
+  String attentionUnreadBadge(int count);
+
+  /// No description provided for @attentionSimulateAlert.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync Workspace Alerts'**
+  String get attentionSimulateAlert;
+
+  /// No description provided for @auditTrailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace Audit Trail'**
+  String get auditTrailTitle;
+
+  /// No description provided for @auditTrailAction.
+  ///
+  /// In en, this message translates to:
+  /// **'View Audit Trail'**
+  String get auditTrailAction;
+
+  /// No description provided for @auditTrailSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Immutable history of workspace changes & soft deletes'**
+  String get auditTrailSubtitle;
+
+  /// No description provided for @auditTrailEmptyState.
+  ///
+  /// In en, this message translates to:
+  /// **'No audit entries recorded in this workspace yet.'**
+  String get auditTrailEmptyState;
+
+  /// No description provided for @auditTrailServerBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Server Ledger'**
+  String get auditTrailServerBadge;
+
+  /// No description provided for @auditTrailEmbeddedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Embedded Audit'**
+  String get auditTrailEmbeddedBadge;
+
+  /// No description provided for @auditFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get auditFilterAll;
+
+  /// No description provided for @auditFilterNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get auditFilterNotes;
+
+  /// No description provided for @auditFilterBudgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Budgets'**
+  String get auditFilterBudgets;
+
+  /// No description provided for @auditFilterExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get auditFilterExpenses;
+
+  /// No description provided for @auditFilterScores.
+  ///
+  /// In en, this message translates to:
+  /// **'Scores'**
+  String get auditFilterScores;
+
+  /// No description provided for @auditOperationCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'CREATE'**
+  String get auditOperationCreate;
+
+  /// No description provided for @auditOperationUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'UPDATE'**
+  String get auditOperationUpdate;
+
+  /// No description provided for @auditOperationSoftDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'SOFT_DELETE'**
+  String get auditOperationSoftDelete;
+
   /// No description provided for @authSignIn.
   ///
   /// In en, this message translates to:

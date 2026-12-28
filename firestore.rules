@@ -33,6 +33,15 @@ rules_version = '2';
 //        Fields: followerUid (string 1..128, == followerUid != userId), createdAt (timestamp == request.time)
 //        Access: Authenticated read (no PII); follower self-create/self-delete; update denied.
 //
+//    1c. Subcollection: users/{userId}/notifications/{notificationId}
+//        Fields: id (1..128, == notificationId), uid (1..128, == userId), title (1..160),
+//          body (1..500), type (enum: 'NOTE_REMINDER' | 'BUDGET_ALERT' | 'EXPENSE_LOGGED' |
+//          'SETTLEMENT_RECORDED' | 'WORKSPACE_INVITE' | 'NEW_FOLLOWER' | 'SYSTEM'),
+//          workspaceId (optional nullable 1..128), deepLinkRoute (optional nullable 1..300),
+//          isRead (bool), receivedAt (timestamp, recent on create).
+//        Access: Owner-only read; owner create (Spark-safe local alerts; Cloud Functions Admin SDK
+//          writes for any user on Blaze); owner update strictly for `isRead` toggle; delete denied.
+//
 // 2. Collection: public_profiles
 //    Document ID: {userId} (matches Firebase Auth UID)
 //    Fields (strictly non-PII discovery directory):
@@ -560,6 +569,50 @@ service cloud.firestore {
         data.followerUid == followerUid &&
         followerUid != userId &&
         data.createdAt is timestamp;
+    }
+
+    // Strict schema & type validation for `users/{userId}/notifications/{notificationId}`
+    function isValidNotification(data, userId, notificationId) {
+      return hasOnlyAllowedFields([
+          'id',
+          'uid',
+          'title',
+          'body',
+          'type',
+          'workspaceId',
+          'deepLinkRoute',
+          'isRead',
+          'receivedAt'
+        ]) &&
+        hasRequiredFields([
+          'id',
+          'uid',
+          'title',
+          'body',
+          'type',
+          'isRead',
+          'receivedAt'
+        ]) &&
+        isValidString(data.id, 1, 128) &&
+        data.id == notificationId &&
+        isValidString(data.uid, 1, 128) &&
+        data.uid == userId &&
+        isValidString(data.title, 1, 160) &&
+        isValidString(data.body, 1, 500) &&
+        data.type is string &&
+        data.type in [
+          'NOTE_REMINDER',
+          'BUDGET_ALERT',
+          'EXPENSE_LOGGED',
+          'SETTLEMENT_RECORDED',
+          'WORKSPACE_INVITE',
+          'NEW_FOLLOWER',
+          'SYSTEM'
+        ] &&
+        isValidOptionalString(data, 'workspaceId', 1, 128) &&
+        isValidOptionalString(data, 'deepLinkRoute', 1, 300) &&
+        data.isRead is bool &&
+        data.receivedAt is timestamp;
     }
 
     // Strict schema & type validation for `public_profiles/{userId}` (non-PII directory)
@@ -1137,6 +1190,22 @@ service cloud.firestore {
         allow update: if false;
 
         allow delete: if isAuthenticated() && request.auth.uid == followerUid;
+      }
+
+      // Attention Center: owner-private notification inbox (Spark local alerts + Blaze Cloud Functions)
+      match /notifications/{notificationId} {
+        allow read: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidNotification(request.resource.data, userId, notificationId) &&
+          isRecent(request.resource.data.receivedAt);
+
+        allow update: if isOwner(userId) &&
+          isValidNotification(request.resource.data, userId, notificationId) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isRead']) &&
+          request.resource.data.isRead is bool;
+
+        allow delete: if false;
       }
     }
 

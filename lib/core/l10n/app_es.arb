@@ -172,6 +172,35 @@
   "mediaGpsEmptyLibrary": "Captura o carga una foto para inspeccionar la marca de agua GPS y la privacidad.",
   "mediaGpsStorageModeLocal": "Almacenamiento Local (Sin costo Spark)",
   "attentionCenterTitle": "Centro de Notificaciones",
+  "attentionFilterAll": "Todo",
+  "attentionFilterBudgets": "Gastos",
+  "attentionFilterNotes": "Recordatorios",
+  "attentionFilterSocial": "Social",
+  "attentionMarkAllRead": "Marcar todo leído",
+  "attentionEmptyState": "¡Estás al día! Aún no tienes notificaciones.",
+  "attentionUnreadBadge": "{count} sin leer",
+  "@attentionUnreadBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "attentionSimulateAlert": "Sincronizar Alertas",
+  "auditTrailTitle": "Registro de Auditoría",
+  "auditTrailAction": "Ver Auditoría",
+  "auditTrailSubtitle": "Historial inmutable de cambios y eliminaciones lógicas",
+  "auditTrailEmptyState": "Aún no hay registros de auditoría en este espacio.",
+  "auditTrailServerBadge": "Ledger Servidor",
+  "auditTrailEmbeddedBadge": "Auditoría Integrada",
+  "auditFilterAll": "Todo",
+  "auditFilterNotes": "Notas",
+  "auditFilterBudgets": "Presupuestos",
+  "auditFilterExpenses": "Gastos",
+  "auditFilterScores": "Reseñas",
+  "auditOperationCreate": "CREATE",
+  "auditOperationUpdate": "UPDATE",
+  "auditOperationSoftDelete": "SOFT_DELETE",
   "authSignIn": "Iniciar Sesión",
   "authCreateAccount": "Crear Cuenta",
   "authSignInSubtitle": "Inicia sesión con tu cuenta",

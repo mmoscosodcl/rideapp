@@ -521,6 +521,77 @@ class AppLocalizationsEs extends AppLocalizations {
   String get attentionCenterTitle => 'Centro de Notificaciones';
 
   @override
+  String get attentionFilterAll => 'Todo';
+
+  @override
+  String get attentionFilterBudgets => 'Gastos';
+
+  @override
+  String get attentionFilterNotes => 'Recordatorios';
+
+  @override
+  String get attentionFilterSocial => 'Social';
+
+  @override
+  String get attentionMarkAllRead => 'Marcar todo leído';
+
+  @override
+  String get attentionEmptyState =>
+      '¡Estás al día! Aún no tienes notificaciones.';
+
+  @override
+  String attentionUnreadBadge(int count) {
+    return '$count sin leer';
+  }
+
+  @override
+  String get attentionSimulateAlert => 'Sincronizar Alertas';
+
+  @override
+  String get auditTrailTitle => 'Registro de Auditoría';
+
+  @override
+  String get auditTrailAction => 'Ver Auditoría';
+
+  @override
+  String get auditTrailSubtitle =>
+      'Historial inmutable de cambios y eliminaciones lógicas';
+
+  @override
+  String get auditTrailEmptyState =>
+      'Aún no hay registros de auditoría en este espacio.';
+
+  @override
+  String get auditTrailServerBadge => 'Ledger Servidor';
+
+  @override
+  String get auditTrailEmbeddedBadge => 'Auditoría Integrada';
+
+  @override
+  String get auditFilterAll => 'Todo';
+
+  @override
+  String get auditFilterNotes => 'Notas';
+
+  @override
+  String get auditFilterBudgets => 'Presupuestos';
+
+  @override
+  String get auditFilterExpenses => 'Gastos';
+
+  @override
+  String get auditFilterScores => 'Reseñas';
+
+  @override
+  String get auditOperationCreate => 'CREATE';
+
+  @override
+  String get auditOperationUpdate => 'UPDATE';
+
+  @override
+  String get auditOperationSoftDelete => 'SOFT_DELETE';
+
+  @override
   String get authSignIn => 'Iniciar Sesión';
 
   @override

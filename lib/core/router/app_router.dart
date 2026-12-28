@@ -2,8 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:rideapp/core/l10n/generated/app_localizations.dart';
 import 'package:rideapp/core/presentation/app_shell.dart';
+import 'package:rideapp/features/attention_center/presentation/screens/attention_center_screen.dart';
+import 'package:rideapp/features/attention_center/presentation/screens/audit_trail_screen.dart';
 import 'package:rideapp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:rideapp/features/auth/presentation/bloc/auth_state.dart';
 import 'package:rideapp/features/auth/presentation/screens/auth_screen.dart';
@@ -96,15 +97,7 @@ GoRouter createAppRouter(AuthBloc authBloc) {
       ),
       GoRoute(
         path: '/attention-center',
-        builder: (context, state) {
-          final l10n = AppLocalizations.of(context);
-          return ModulePlaceholderScreen(
-            title: l10n.attentionCenterTitle,
-            subtitle: l10n.moduleComingSoon,
-            icon: Icons.notifications_active_outlined,
-            sprintBadge: 'Sprint 7',
-          );
-        },
+        builder: (context, state) => const AttentionCenterScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
@@ -147,6 +140,12 @@ GoRouter createAppRouter(AuthBloc authBloc) {
                       GoRoute(
                         path: 'scores/new',
                         builder: (context, state) => CreateScoreScreen(
+                          workspaceId: state.pathParameters['wsId']!,
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'audit',
+                        builder: (context, state) => AuditTrailScreen(
                           workspaceId: state.pathParameters['wsId']!,
                         ),
                       ),

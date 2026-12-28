@@ -388,6 +388,57 @@ class AppLocalizationsEs extends AppLocalizations {
   String get privacyStripped => 'Sin Datos de Ubicación';
 
   @override
+  String get mediaGpsTitle => 'Estudio Cámara y GPS';
+
+  @override
+  String get mediaCaptureCamera => 'Cámara';
+
+  @override
+  String get mediaCaptureGallery => 'Galería';
+
+  @override
+  String get mediaCaptureSample => 'Foto de Muestra';
+
+  @override
+  String get mediaGpsPrivacyLabel => 'Nivel de Privacidad GPS';
+
+  @override
+  String get mediaGpsMetadataTitle => 'Vista Previa de Metadatos Espaciales';
+
+  @override
+  String get mediaGpsCoordinatesLabel => 'Coordenadas';
+
+  @override
+  String get mediaGpsGeohashLabel => 'Geohash';
+
+  @override
+  String get mediaGpsAddressLabel => 'Dirección';
+
+  @override
+  String get mediaGpsAltitudeAccuracyLabel => 'Altitud / Precisión';
+
+  @override
+  String get mediaGpsRedactedValue => 'Oculto';
+
+  @override
+  String get mediaGpsSaveDualAction => 'Guardar Limpia + Marca de Agua';
+
+  @override
+  String get mediaGpsSavedLocalMessage =>
+      'Copias limpia y con marca de agua guardadas localmente.';
+
+  @override
+  String get mediaGpsLocalLibraryTitle => 'Capturas Locales Guardadas';
+
+  @override
+  String get mediaGpsEmptyLibrary =>
+      'Captura o carga una foto para inspeccionar la marca de agua GPS y la privacidad.';
+
+  @override
+  String get mediaGpsStorageModeLocal =>
+      'Almacenamiento Local (Sin costo Spark)';
+
+  @override
   String get attentionCenterTitle => 'Centro de Notificaciones';
 
   @override

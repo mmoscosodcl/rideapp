@@ -830,6 +830,102 @@ abstract class AppLocalizations {
   /// **'No Location Data'**
   String get privacyStripped;
 
+  /// No description provided for @mediaGpsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera & GPS Studio'**
+  String get mediaGpsTitle;
+
+  /// No description provided for @mediaCaptureCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get mediaCaptureCamera;
+
+  /// No description provided for @mediaCaptureGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get mediaCaptureGallery;
+
+  /// No description provided for @mediaCaptureSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample Ride Photo'**
+  String get mediaCaptureSample;
+
+  /// No description provided for @mediaGpsPrivacyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Location Privacy Tier'**
+  String get mediaGpsPrivacyLabel;
+
+  /// No description provided for @mediaGpsMetadataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Spatial Metadata Preview'**
+  String get mediaGpsMetadataTitle;
+
+  /// No description provided for @mediaGpsCoordinatesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Coordinates'**
+  String get mediaGpsCoordinatesLabel;
+
+  /// No description provided for @mediaGpsGeohashLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Geohash'**
+  String get mediaGpsGeohashLabel;
+
+  /// No description provided for @mediaGpsAddressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get mediaGpsAddressLabel;
+
+  /// No description provided for @mediaGpsAltitudeAccuracyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Altitude / Accuracy'**
+  String get mediaGpsAltitudeAccuracyLabel;
+
+  /// No description provided for @mediaGpsRedactedValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Redacted'**
+  String get mediaGpsRedactedValue;
+
+  /// No description provided for @mediaGpsSaveDualAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Clean + Watermarked'**
+  String get mediaGpsSaveDualAction;
+
+  /// No description provided for @mediaGpsSavedLocalMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean & watermarked copies saved locally on device.'**
+  String get mediaGpsSavedLocalMessage;
+
+  /// No description provided for @mediaGpsLocalLibraryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved Local Captures'**
+  String get mediaGpsLocalLibraryTitle;
+
+  /// No description provided for @mediaGpsEmptyLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture or load a photo to inspect live GPS watermarking and privacy redaction.'**
+  String get mediaGpsEmptyLibrary;
+
+  /// No description provided for @mediaGpsStorageModeLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Device Storage (Spark-free)'**
+  String get mediaGpsStorageModeLocal;
+
   /// No description provided for @attentionCenterTitle.
   ///
   /// In en, this message translates to:

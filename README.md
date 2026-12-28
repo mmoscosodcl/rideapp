@@ -58,6 +58,21 @@ npx -y firebase-tools@latest deploy --only auth
 
 ## Sprint Progress & Happy-Path Screenshots
 
+### Sprint 5 — Camera, GPS, 3-Tier Privacy Redaction & Dual Media Pipeline (`media_gps`)
+- Pure domain spatial engines (`lib/features/media_gps/domain/`):
+  - `GeohashEncoder`: Base32 Geohash encoder/decoder (`precision: 7` exact / `precision: 4` city-only).
+  - `GpsPrivacyRedactor`: 3-tier redaction (`exact`, `cityOnly` rounding to 2 decimals ~1.1 km + dropping altitude/accuracy + stripping street address, `stripped` removing all geographic fields).
+- Dual Media Pipeline (`lib/features/media_gps/data/` & `presentation/`):
+  - `DeviceLocationRepository` (`geolocator` + `geocoding` with `REVERSE_GEOCODE` Hive sync queue fallback), `DeviceCameraRepository` (`image_picker` + sample photo loader), and pluggable `MediaStorageRepository` bound to Spark-free `LocalMediaStorageRepository` (`<appDocs>/rideapp_media/{id}_clean.jpg`, `{id}_watermarked.png`, `manifest.json`).
+  - `MediaGpsBloc`, `WatermarkedPhotoFrame` (`RepaintBoundary` PNG rasterizer stamping GPS coords, address, UTC timestamp, privacy badge & `rideapp` brand), and reusable `MediaCapturePreviewSheet` (`/media-gps`).
+- **Verification:** `flutter analyze` (0 issues), `flutter test` (**62/62 passed**), mocked Santiago GPS fix (`adb emu geo fix -70.66927 -33.44889 570`) + local clean/watermarked dual files verified on `Pixel_10`.
+
+| 1. Exact Location (`-33.44889, -70.66927`, `#66j9xyu`, Street) | 2. City Only (`-33.45, -70.67`, `#66j9`, Street Redacted) | 3. No Location Data (All Spatial Fields Redacted) |
+| :---: | :---: | :---: |
+| <img src="docs/sprint-05/01_media_capture_gps_exact.png" alt="Exact GPS Watermark" width="220" /> | <img src="docs/sprint-05/02_privacy_city_only.png" alt="City Only Privacy Redaction" width="220" /> | <img src="docs/sprint-05/03_privacy_stripped.png" alt="Stripped Location Privacy" width="220" /> |
+
+---
+
 ### Sprint 4 — Monthly Budgets, Multi-Currency Split Expenses, Debt Simplification & Settlements
 - Pure domain financial engines (`lib/features/budgets/domain/services/`):
   - `SplitCalculator`: cent-safe deterministic rounding & validation across `EQUAL`, `EXACT`, `PERCENTAGE`, and `SHARES` split modes.

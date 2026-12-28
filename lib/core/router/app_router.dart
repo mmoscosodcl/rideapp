@@ -10,6 +10,7 @@ import 'package:rideapp/features/auth/presentation/screens/auth_screen.dart';
 import 'package:rideapp/features/auth/presentation/screens/profile_screen.dart';
 import 'package:rideapp/features/budgets/presentation/screens/add_expense_screen.dart';
 import 'package:rideapp/features/budgets/presentation/screens/budgets_ledger_screen.dart';
+import 'package:rideapp/features/media_gps/presentation/widgets/media_capture_preview_sheet.dart';
 import 'package:rideapp/features/notes/presentation/screens/note_editor_screen.dart';
 import 'package:rideapp/features/notes/presentation/screens/notes_list_screen.dart';
 import 'package:rideapp/features/workspaces/presentation/screens/accept_invite_screen.dart';
@@ -74,6 +75,10 @@ GoRouter createAppRouter(AuthBloc authBloc) {
       GoRoute(
         path: '/community',
         builder: (context, state) => const CommunitySocialScreen(),
+      ),
+      GoRoute(
+        path: '/media-gps',
+        builder: (context, state) => const MediaCapturePreviewSheet(),
       ),
       GoRoute(
         path: '/attention-center',
@@ -151,15 +156,7 @@ GoRouter createAppRouter(AuthBloc authBloc) {
             routes: [
               GoRoute(
                 path: '/scores',
-                builder: (context, state) {
-                  final l10n = AppLocalizations.of(context);
-                  return ModulePlaceholderScreen(
-                    title: l10n.scoreCardTitle,
-                    subtitle: l10n.shareCardAction,
-                    icon: Icons.star_outline,
-                    sprintBadge: 'Sprint 6',
-                  );
-                },
+                builder: (context, state) => const MediaCapturePreviewSheet(),
               ),
             ],
           ),

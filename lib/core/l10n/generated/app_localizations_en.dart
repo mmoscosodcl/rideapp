@@ -387,6 +387,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get privacyStripped => 'No Location Data';
 
   @override
+  String get mediaGpsTitle => 'Camera & GPS Studio';
+
+  @override
+  String get mediaCaptureCamera => 'Camera';
+
+  @override
+  String get mediaCaptureGallery => 'Gallery';
+
+  @override
+  String get mediaCaptureSample => 'Sample Ride Photo';
+
+  @override
+  String get mediaGpsPrivacyLabel => 'Location Privacy Tier';
+
+  @override
+  String get mediaGpsMetadataTitle => 'Spatial Metadata Preview';
+
+  @override
+  String get mediaGpsCoordinatesLabel => 'Coordinates';
+
+  @override
+  String get mediaGpsGeohashLabel => 'Geohash';
+
+  @override
+  String get mediaGpsAddressLabel => 'Address';
+
+  @override
+  String get mediaGpsAltitudeAccuracyLabel => 'Altitude / Accuracy';
+
+  @override
+  String get mediaGpsRedactedValue => 'Redacted';
+
+  @override
+  String get mediaGpsSaveDualAction => 'Save Clean + Watermarked';
+
+  @override
+  String get mediaGpsSavedLocalMessage =>
+      'Clean & watermarked copies saved locally on device.';
+
+  @override
+  String get mediaGpsLocalLibraryTitle => 'Saved Local Captures';
+
+  @override
+  String get mediaGpsEmptyLibrary =>
+      'Capture or load a photo to inspect live GPS watermarking and privacy redaction.';
+
+  @override
+  String get mediaGpsStorageModeLocal => 'Local Device Storage (Spark-free)';
+
+  @override
   String get attentionCenterTitle => 'Attention Center';
 
   @override

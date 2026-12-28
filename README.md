@@ -58,6 +58,21 @@ npx -y firebase-tools@latest deploy --only auth
 
 ## Sprint Progress & Happy-Path Screenshots
 
+### Sprint 4 — Monthly Budgets, Multi-Currency Split Expenses, Debt Simplification & Settlements
+- Pure domain financial engines (`lib/features/budgets/domain/services/`):
+  - `SplitCalculator`: cent-safe deterministic rounding & validation across `EQUAL`, `EXACT`, `PERCENTAGE`, and `SHARES` split modes.
+  - `CurrencyConverter`: multi-currency conversion (`USD`, `CLP`, `EUR`, `ARS`, `MXN`, `BRL`) with offline fallback rates + `RESOLVE_FX` Hive sync queue integration.
+  - `DebtSimplifier`: net balance ledger + bipartite greedy debt simplification (`compute()` isolate-ready) reducing multi-member debt cycles to minimum transfers.
+- Workspace-scoped Firestore repositories & `BudgetsBloc` (`workspaces/{wsId}/budgets`, `expenses`, `settlements`, `categories`) with `BudgetsLedgerScreen` (Budgets, Expenses, Balances tabs), `AddExpenseScreen`, `SetBudgetDialog`, and append-only `SettleUpDialog`.
+- Deep-link intent filter (`rideapp://app`) added to `AndroidManifest.xml` (verified end-to-end by accepting a real QR invite for `camila.trails` into `Andes Roadtrip`).
+- **Verification:** `flutter analyze` (0 issues), `flutter test` (**52/52 passed**), hardened Sprint 4 `isValidBudget`/`isValidExpense`/`isValidSettlement` rules deployed live, `Pixel_10` Android emulator happy path verified.
+
+| 1. Monthly Budgets & Threshold Alerts (`≥85%` & `≥100%`) | 2. Multi-Currency `PERCENTAGE` Split (`CLP → USD`) | 3. Simplified Debts ("Who Owes Whom") | 4. Recorded Settlement & Zeroed Balances |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/sprint-04/01_budgets_overview.png" alt="Monthly Budgets & Threshold Alerts" width="200" /> | <img src="docs/sprint-04/02_add_expense_split.png" alt="Multi-Currency Percentage Split Expense" width="200" /> | <img src="docs/sprint-04/03_simplified_debts.png" alt="Simplified Debts" width="200" /> | <img src="docs/sprint-04/04_settlement_recorded.png" alt="Recorded Settlement" width="200" /> |
+
+---
+
 ### Sprint 3 — Notes, Reorderable Checklists, Voice-to-Text (`en`/`es`) & Hive Offline Sync Queue
 - Persistent Hive FIFO offline sync queue (`PendingJob` + `SyncQueueService` + `SyncQueueBloc`) listening to `connectivity_plus` for automatic online draining with retry eviction.
 - Workspace-scoped Notes (`workspaces/{wsId}/notes/{noteId}`): Markdown text notes & reorderable checklists, pinning, 7-color tinting, tags, search, archive toggle, temporal reminders (`reminderAt`), audit-safe soft delete, and atomic cross-workspace note migration (`Move to Workspace`).

@@ -93,15 +93,34 @@ rules_version = '2';
 //            reminderSentAt (optional nullable timestamp),
 //            + embedded operational metadata (createdBy, createdAt, updatedBy, updatedAt,
 //              deletedBy, deletedAt, isDeleted, version).
-//        - expenses/{expenseId}, scores/{scoreId} Fields: Domain-validated fields + embedded operational metadata.
+//        - expenses/{expenseId} Fields: id (1..128, == expenseId, immutable), workspaceId (1..128, == wsId, immutable),
+//            description (string 1..200), paidByUid (string 1..128),
+//            originalAmount (number > 0 && <= 1000000000), originalCurrency (ISO 4217 ^[A-Z]{3}$),
+//            exchangeRateAtEntry (number > 0 && <= 1000000), baseCurrencyAmount (number > 0 && <= 1000000000),
+//            splitType (enum: 'EQUAL' | 'EXACT' | 'PERCENTAGE' | 'SHARES'),
+//            splits (list, 1..100 items), categoryId (string 1..128),
+//            receiptUrl (optional nullable empty or http(s) URL <= 1000 chars), expenseDate (timestamp),
+//            + embedded operational metadata (createdBy, createdAt, updatedBy, updatedAt,
+//              deletedBy, deletedAt, isDeleted, version).
+//        - scores/{scoreId} Fields: Domain-validated fields + embedded operational metadata.
 //        Access: Member read; owner/admin/editor create & update with optimistic locking; delete denied.
 //
 //    3e. Subcollection: workspaces/{wsId}/budgets/{budgetId}
-//        Fields: Domain-validated budget fields + embedded operational metadata.
+//        Fields: id (1..128, == budgetId, immutable), workspaceId (1..128, == wsId, immutable),
+//          categoryId (optional nullable string 1..128; null/omitted means overall workspace cap),
+//          monthlyCap (number > 0 && <= 1000000000), currency (ISO 4217 ^[A-Z]{3}$),
+//          alertThresholdPercentage (number > 0 && <= 1.0), period (string ^[0-9]{4}-(0[1-9]|1[0-2])$),
+//          + embedded operational metadata (createdBy, createdAt, updatedBy, updatedAt,
+//            deletedBy, deletedAt, isDeleted, version).
 //        Access: Member read; owner/admin create & update with optimistic locking; delete denied.
 //
 //    3f. Subcollection: workspaces/{wsId}/settlements/{settlementId}
-//        Fields: Domain-validated settlement fields + embedded operational metadata.
+//        Fields: id (1..128, == settlementId, immutable), workspaceId (1..128, == wsId, immutable),
+//          payerUid (string 1..128), payeeUid (string 1..128, != payerUid),
+//          amount (number > 0 && <= 1000000000), currency (ISO 4217 ^[A-Z]{3}$),
+//          note (optional nullable string 0..500), settledAt (timestamp),
+//          + embedded operational metadata (createdBy, createdAt, updatedBy, updatedAt,
+//            deletedBy, deletedAt, isDeleted, version).
 //        Access: Member read; owner/admin/editor create (append-only); update & delete denied.
 //
 //    3g. Subcollection: workspaces/{wsId}/audit_logs/{logId}
@@ -789,18 +808,17 @@ service cloud.firestore {
       return hasOnlyAllowedFields([
           'id',
           'workspaceId',
-          'title',
           'description',
-          'amountMinor',
-          'currency',
-          'exchangeRate',
-          'baseAmountMinor',
-          'categoryId',
-          'paidBy',
+          'paidByUid',
+          'originalAmount',
+          'originalCurrency',
+          'exchangeRateAtEntry',
+          'baseCurrencyAmount',
           'splitType',
           'splits',
-          'expenseDate',
+          'categoryId',
           'receiptUrl',
+          'expenseDate',
           'createdBy',
           'createdAt',
           'updatedBy',
@@ -812,10 +830,16 @@ service cloud.firestore {
         ]) &&
         hasRequiredFields([
           'id',
-          'title',
-          'amountMinor',
-          'currency',
-          'paidBy',
+          'workspaceId',
+          'description',
+          'paidByUid',
+          'originalAmount',
+          'originalCurrency',
+          'exchangeRateAtEntry',
+          'baseCurrencyAmount',
+          'splitType',
+          'splits',
+          'categoryId',
           'expenseDate',
           'createdBy',
           'createdAt',
@@ -826,25 +850,28 @@ service cloud.firestore {
         ]) &&
         isValidString(data.id, 1, 128) &&
         data.id == expenseId &&
-        isValidOptionalWorkspaceId(data, wsId) &&
-        isValidString(data.title, 1, 160) &&
-        isValidOptionalString(data, 'description', 0, 1000) &&
-        isValidInt(data.amountMinor, 1, 100000000000) &&
-        isValidCurrency(data.currency) &&
-        isValidOptionalNumber(data, 'exchangeRate', 0.000001, 1000000) &&
-        isValidOptionalInt(data, 'baseAmountMinor', 1, 100000000000) &&
-        isValidOptionalString(data, 'categoryId', 1, 128) &&
-        isValidString(data.paidBy, 1, 128) &&
-        (!('splitType' in data) ||
-          data.splitType == null ||
-          (data.splitType is string && data.splitType in ['equal', 'exact', 'percentage', 'shares'])) &&
-        (!('splits' in data) ||
-          data.splits == null ||
-          (data.splits is map &&
-            data.splits.size() <= 100 &&
-            data.splits.keys().join('').size() <= 12800)) &&
-        data.expenseDate is timestamp &&
+        isValidString(data.workspaceId, 1, 128) &&
+        data.workspaceId == wsId &&
+        isValidString(data.description, 1, 200) &&
+        isValidString(data.paidByUid, 1, 128) &&
+        data.originalAmount is number &&
+        data.originalAmount > 0 &&
+        data.originalAmount <= 1000000000 &&
+        isValidCurrency(data.originalCurrency) &&
+        data.exchangeRateAtEntry is number &&
+        data.exchangeRateAtEntry > 0 &&
+        data.exchangeRateAtEntry <= 1000000 &&
+        data.baseCurrencyAmount is number &&
+        data.baseCurrencyAmount > 0 &&
+        data.baseCurrencyAmount <= 1000000000 &&
+        data.splitType is string &&
+        data.splitType in ['EQUAL', 'EXACT', 'PERCENTAGE', 'SHARES'] &&
+        data.splits is list &&
+        data.splits.size() >= 1 &&
+        data.splits.size() <= 100 &&
+        isValidString(data.categoryId, 1, 128) &&
         isValidOptionalUrl(data, 'receiptUrl', 1000) &&
+        data.expenseDate is timestamp &&
         isValidEmbeddedFields(data);
     }
 
@@ -921,14 +948,11 @@ service cloud.firestore {
       return hasOnlyAllowedFields([
           'id',
           'workspaceId',
-          'name',
           'categoryId',
-          'limitMinor',
+          'monthlyCap',
           'currency',
+          'alertThresholdPercentage',
           'period',
-          'startDate',
-          'endDate',
-          'alertThresholdPercent',
           'createdBy',
           'createdAt',
           'updatedBy',
@@ -940,9 +964,10 @@ service cloud.firestore {
         ]) &&
         hasRequiredFields([
           'id',
-          'name',
-          'limitMinor',
+          'workspaceId',
+          'monthlyCap',
           'currency',
+          'alertThresholdPercentage',
           'period',
           'createdBy',
           'createdAt',
@@ -953,18 +978,18 @@ service cloud.firestore {
         ]) &&
         isValidString(data.id, 1, 128) &&
         data.id == budgetId &&
-        isValidOptionalWorkspaceId(data, wsId) &&
-        isValidString(data.name, 1, 120) &&
+        isValidString(data.workspaceId, 1, 128) &&
+        data.workspaceId == wsId &&
         isValidOptionalString(data, 'categoryId', 1, 128) &&
-        isValidInt(data.limitMinor, 1, 100000000000) &&
+        data.monthlyCap is number &&
+        data.monthlyCap > 0 &&
+        data.monthlyCap <= 1000000000 &&
         isValidCurrency(data.currency) &&
+        data.alertThresholdPercentage is number &&
+        data.alertThresholdPercentage > 0 &&
+        data.alertThresholdPercentage <= 1.0 &&
         data.period is string &&
-        data.period in ['weekly', 'monthly', 'yearly', 'trip', 'custom'] &&
-        isValidOptionalTimestamp(data, 'startDate') &&
-        isValidOptionalTimestamp(data, 'endDate') &&
-        (!('startDate' in data && data.startDate != null && 'endDate' in data && data.endDate != null) ||
-          data.endDate >= data.startDate) &&
-        isValidOptionalInt(data, 'alertThresholdPercent', 1, 100) &&
+        data.period.matches("^[0-9]{4}-(0[1-9]|1[0-2])$") &&
         isValidEmbeddedFields(data);
     }
 
@@ -973,9 +998,9 @@ service cloud.firestore {
       return hasOnlyAllowedFields([
           'id',
           'workspaceId',
-          'fromUid',
-          'toUid',
-          'amountMinor',
+          'payerUid',
+          'payeeUid',
+          'amount',
           'currency',
           'note',
           'settledAt',
@@ -990,9 +1015,10 @@ service cloud.firestore {
         ]) &&
         hasRequiredFields([
           'id',
-          'fromUid',
-          'toUid',
-          'amountMinor',
+          'workspaceId',
+          'payerUid',
+          'payeeUid',
+          'amount',
           'currency',
           'settledAt',
           'createdBy',
@@ -1004,11 +1030,14 @@ service cloud.firestore {
         ]) &&
         isValidString(data.id, 1, 128) &&
         data.id == settlementId &&
-        isValidOptionalWorkspaceId(data, wsId) &&
-        isValidString(data.fromUid, 1, 128) &&
-        isValidString(data.toUid, 1, 128) &&
-        data.toUid != data.fromUid &&
-        isValidInt(data.amountMinor, 1, 100000000000) &&
+        isValidString(data.workspaceId, 1, 128) &&
+        data.workspaceId == wsId &&
+        isValidString(data.payerUid, 1, 128) &&
+        isValidString(data.payeeUid, 1, 128) &&
+        data.payeeUid != data.payerUid &&
+        data.amount is number &&
+        data.amount > 0 &&
+        data.amount <= 1000000000 &&
         isValidCurrency(data.currency) &&
         isValidOptionalString(data, 'note', 0, 500) &&
         data.settledAt is timestamp &&

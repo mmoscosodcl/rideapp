@@ -265,7 +265,112 @@ class AppLocalizationsEs extends AppLocalizations {
   String get budgetsLedgerTitle => 'Gastos y Balances';
 
   @override
+  String get budgetsTabOverview => 'Presupuestos';
+
+  @override
+  String get budgetsTabExpenses => 'Gastos';
+
+  @override
+  String get budgetsTabBalances => 'Balances';
+
+  @override
+  String get budgetsSetCapAction => 'Definir Presupuesto';
+
+  @override
+  String get budgetsMonthlyCapLabel => 'Tope Mensual';
+
+  @override
+  String get budgetsThresholdLabel => 'Alerta (%)';
+
+  @override
+  String get budgetsGlobalLabel => 'Todas las Categorías (Global)';
+
+  @override
+  String get budgetsCategoryLabel => 'Categoría';
+
+  @override
+  String get budgetsWarningNearLimit => 'Cerca del límite (≥ 85%)';
+
+  @override
+  String get budgetsAlertExceeded => '¡Presupuesto excedido!';
+
+  @override
+  String get budgetsEmptyState =>
+      'Aún no hay presupuestos mensuales configurados.';
+
+  @override
+  String get expensesAddAction => 'Registrar Gasto';
+
+  @override
+  String get expensesCreateTitle => 'Registrar Gasto Dividido';
+
+  @override
+  String get expensesDescriptionLabel => 'Descripción';
+
+  @override
+  String get expensesDescriptionError => 'Ingresa una descripción';
+
+  @override
+  String get expensesAmountLabel => 'Monto';
+
+  @override
+  String get expensesAmountError => 'Ingresa un monto positivo';
+
+  @override
+  String get expensesCurrencyLabel => 'Moneda';
+
+  @override
+  String get expensesExchangeRateLabel => 'Tipo de Cambio';
+
+  @override
+  String get expensesBaseEquivalent => 'Total en moneda base';
+
+  @override
+  String get expensesPaidByLabel => 'Pagado por';
+
+  @override
+  String get expensesSplitTypeLabel => 'División';
+
+  @override
+  String get expensesSplitEqual => 'Igual';
+
+  @override
+  String get expensesSplitExact => 'Exacto';
+
+  @override
+  String get expensesSplitPercentage => 'Porcentaje';
+
+  @override
+  String get expensesSplitShares => 'Cuotas';
+
+  @override
+  String get expensesEmptyState =>
+      'Aún no hay gastos registrados en este espacio.';
+
+  @override
+  String get balancesSimplifiedTitle => 'Deudas Simplificadas';
+
+  @override
+  String get balancesAllSettled => '¡Todos los balances están al día!';
+
+  @override
+  String get balancesOwes => 'debe a';
+
+  @override
+  String get balancesSettlementHistory => 'Historial de Liquidaciones';
+
+  @override
   String get debtSettlementAction => 'Liquidar Deuda';
+
+  @override
+  String get settlementRecordedMessage =>
+      'Liquidación registrada en Cloud Firestore.';
+
+  @override
+  String get settlementNoteLabel => 'Nota de pago (opcional)';
+
+  @override
+  String get settlementAmountLabel => 'Monto a Liquidar';
 
   @override
   String get scoreCardTitle => 'Puntuación y Reseña';

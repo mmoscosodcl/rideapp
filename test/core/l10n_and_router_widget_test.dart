@@ -6,6 +6,11 @@ import 'package:mocktail/mocktail.dart';
 import 'package:rideapp/features/auth/domain/entities/user_preferences.dart';
 import 'package:rideapp/features/auth/domain/entities/user_profile_entity.dart';
 import 'package:rideapp/features/auth/domain/repositories/auth_repository.dart';
+import 'package:rideapp/features/budgets/domain/entities/budget_entity.dart';
+import 'package:rideapp/features/budgets/domain/entities/expense_entity.dart';
+import 'package:rideapp/features/budgets/domain/entities/settlement_entity.dart';
+import 'package:rideapp/features/budgets/domain/entities/workspace_category_entity.dart';
+import 'package:rideapp/features/budgets/domain/repositories/budgets_repository.dart';
 import 'package:rideapp/features/notes/domain/entities/note_entity.dart';
 import 'package:rideapp/features/notes/domain/repositories/notes_repository.dart';
 import 'package:rideapp/features/notes/domain/repositories/voice_input_service.dart';
@@ -25,6 +30,8 @@ class MockSocialRepository extends Mock implements SocialRepository {}
 
 class MockNotesRepository extends Mock implements NotesRepository {}
 
+class MockBudgetsRepository extends Mock implements BudgetsRepository {}
+
 class MockVoiceInputService extends Mock implements VoiceInputService {}
 
 void main() {
@@ -32,6 +39,7 @@ void main() {
   late MockWorkspacesRepository workspacesRepo;
   late MockSocialRepository socialRepo;
   late MockNotesRepository notesRepo;
+  late MockBudgetsRepository budgetsRepo;
   late MockVoiceInputService voiceService;
   late StreamController<AuthSession?> authController;
   late StreamController<UserProfileEntity?> profileController;
@@ -75,6 +83,7 @@ void main() {
     workspacesRepo = MockWorkspacesRepository();
     socialRepo = MockSocialRepository();
     notesRepo = MockNotesRepository();
+    budgetsRepo = MockBudgetsRepository();
     voiceService = MockVoiceInputService();
     authController = StreamController<AuthSession?>.broadcast();
     profileController = StreamController<UserProfileEntity?>.broadcast();
@@ -127,6 +136,15 @@ void main() {
 
     when(() => notesRepo.watchNotes(any()))
         .thenAnswer((_) => Stream<List<NoteEntity>>.value(const []));
+    when(() => budgetsRepo.watchCategories(any())).thenAnswer(
+      (_) => Stream<List<WorkspaceCategoryEntity>>.value(const []),
+    );
+    when(() => budgetsRepo.watchBudgets(any()))
+        .thenAnswer((_) => Stream<List<BudgetEntity>>.value(const []));
+    when(() => budgetsRepo.watchExpenses(any()))
+        .thenAnswer((_) => Stream<List<ExpenseEntity>>.value(const []));
+    when(() => budgetsRepo.watchSettlements(any()))
+        .thenAnswer((_) => Stream<List<SettlementEntity>>.value(const []));
     when(() => voiceService.isListening).thenReturn(false);
     when(() => voiceService.stopAndPurge()).thenAnswer((_) async {});
   });
@@ -142,6 +160,7 @@ void main() {
       workspacesRepository: workspacesRepo,
       socialRepository: socialRepo,
       notesRepository: notesRepo,
+      budgetsRepository: budgetsRepo,
       voiceInputService: voiceService,
     );
   }

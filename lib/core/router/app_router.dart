@@ -8,6 +8,8 @@ import 'package:rideapp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:rideapp/features/auth/presentation/bloc/auth_state.dart';
 import 'package:rideapp/features/auth/presentation/screens/auth_screen.dart';
 import 'package:rideapp/features/auth/presentation/screens/profile_screen.dart';
+import 'package:rideapp/features/budgets/presentation/screens/add_expense_screen.dart';
+import 'package:rideapp/features/budgets/presentation/screens/budgets_ledger_screen.dart';
 import 'package:rideapp/features/notes/presentation/screens/note_editor_screen.dart';
 import 'package:rideapp/features/notes/presentation/screens/notes_list_screen.dart';
 import 'package:rideapp/features/workspaces/presentation/screens/accept_invite_screen.dart';
@@ -117,6 +119,12 @@ GoRouter createAppRouter(AuthBloc authBloc) {
                           noteId: state.pathParameters['noteId'],
                         ),
                       ),
+                      GoRoute(
+                        path: 'expenses/new',
+                        builder: (context, state) => AddExpenseScreen(
+                          workspaceId: state.pathParameters['wsId']!,
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -135,15 +143,7 @@ GoRouter createAppRouter(AuthBloc authBloc) {
             routes: [
               GoRoute(
                 path: '/budgets',
-                builder: (context, state) {
-                  final l10n = AppLocalizations.of(context);
-                  return ModulePlaceholderScreen(
-                    title: l10n.budgetsLedgerTitle,
-                    subtitle: l10n.debtSettlementAction,
-                    icon: Icons.account_balance_wallet_outlined,
-                    sprintBadge: 'Sprint 4',
-                  );
-                },
+                builder: (context, state) => const BudgetsLedgerScreen(),
               ),
             ],
           ),

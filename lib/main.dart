@@ -18,6 +18,10 @@ import 'package:rideapp/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:rideapp/features/auth/presentation/bloc/auth_event.dart';
 import 'package:rideapp/features/auth/presentation/bloc/auth_state.dart';
 import 'package:rideapp/features/auth/presentation/cubit/locale_cubit.dart';
+import 'package:rideapp/features/budgets/data/repositories/firebase_budgets_repository.dart';
+import 'package:rideapp/features/budgets/domain/repositories/budgets_repository.dart';
+import 'package:rideapp/features/budgets/presentation/bloc/budgets_bloc.dart';
+import 'package:rideapp/features/budgets/presentation/bloc/budgets_event.dart';
 import 'package:rideapp/features/notes/data/repositories/firebase_notes_repository.dart';
 import 'package:rideapp/features/notes/data/services/device_voice_input_service.dart';
 import 'package:rideapp/features/notes/domain/repositories/notes_repository.dart';
@@ -63,6 +67,7 @@ Future<void> main() async {
       workspacesRepository: FirebaseWorkspacesRepository(),
       socialRepository: FirebaseSocialRepository(),
       notesRepository: FirebaseNotesRepository(),
+      budgetsRepository: FirebaseBudgetsRepository(),
       voiceInputService: DeviceVoiceInputService(),
       syncQueueService: SyncQueueService(box: syncQueueBox),
       preferencesBox: preferencesBox,
@@ -77,6 +82,7 @@ class RideApp extends StatefulWidget {
     required this.workspacesRepository,
     required this.socialRepository,
     required this.notesRepository,
+    required this.budgetsRepository,
     required this.voiceInputService,
     SyncQueueService? syncQueueService,
     this.preferencesBox,
@@ -86,6 +92,7 @@ class RideApp extends StatefulWidget {
   final WorkspacesRepository workspacesRepository;
   final SocialRepository socialRepository;
   final NotesRepository notesRepository;
+  final BudgetsRepository budgetsRepository;
   final VoiceInputService voiceInputService;
   final SyncQueueService? _syncQueueService;
   final Box<dynamic>? preferencesBox;
@@ -99,6 +106,7 @@ class _RideAppState extends State<RideApp> {
   late final WorkspacesBloc _workspacesBloc;
   late final SocialCubit _socialCubit;
   late final NotesBloc _notesBloc;
+  late final BudgetsBloc _budgetsBloc;
   late final SyncQueueBloc _syncQueueBloc;
   late final LocaleCubit _localeCubit;
   late final GoRouter _router;
@@ -113,6 +121,7 @@ class _RideAppState extends State<RideApp> {
     );
     _socialCubit = SocialCubit(socialRepository: widget.socialRepository);
     _notesBloc = NotesBloc(notesRepository: widget.notesRepository);
+    _budgetsBloc = BudgetsBloc(budgetsRepository: widget.budgetsRepository);
     _syncQueueBloc = SyncQueueBloc(
       queueService: widget._syncQueueService ?? SyncQueueService(),
     )..add(const SyncQueueStarted());
@@ -127,6 +136,7 @@ class _RideAppState extends State<RideApp> {
     _workspacesBloc.close();
     _socialCubit.close();
     _notesBloc.close();
+    _budgetsBloc.close();
     _syncQueueBloc.close();
     _localeCubit.close();
     super.dispose();
@@ -160,6 +170,7 @@ class _RideAppState extends State<RideApp> {
     } else if (state.status == AuthStatus.unauthenticated) {
       _workspacesBloc.add(const WorkspacesCleared());
       _notesBloc.add(const NotesCleared());
+      _budgetsBloc.add(const BudgetsCleared());
       _socialCubit.clear();
     }
   }
@@ -181,6 +192,9 @@ class _RideAppState extends State<RideApp> {
         RepositoryProvider<NotesRepository>.value(
           value: widget.notesRepository,
         ),
+        RepositoryProvider<BudgetsRepository>.value(
+          value: widget.budgetsRepository,
+        ),
         RepositoryProvider<VoiceInputService>.value(
           value: widget.voiceInputService,
         ),
@@ -191,6 +205,7 @@ class _RideAppState extends State<RideApp> {
           BlocProvider<WorkspacesBloc>.value(value: _workspacesBloc),
           BlocProvider<SocialCubit>.value(value: _socialCubit),
           BlocProvider<NotesBloc>.value(value: _notesBloc),
+          BlocProvider<BudgetsBloc>.value(value: _budgetsBloc),
           BlocProvider<SyncQueueBloc>.value(value: _syncQueueBloc),
           BlocProvider<LocaleCubit>.value(value: _localeCubit),
         ],
@@ -221,8 +236,10 @@ class _RideAppState extends State<RideApp> {
                 final wsId = state.activeWorkspace?.id;
                 if (wsId != null) {
                   _notesBloc.add(NotesWorkspaceSubscribed(wsId));
+                  _budgetsBloc.add(BudgetsWorkspaceSubscribed(wsId));
                 } else {
                   _notesBloc.add(const NotesCleared());
+                  _budgetsBloc.add(const BudgetsCleared());
                 }
               },
             ),

@@ -590,11 +590,215 @@ abstract class AppLocalizations {
   /// **'Expenses & Balances'**
   String get budgetsLedgerTitle;
 
+  /// No description provided for @budgetsTabOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Budgets'**
+  String get budgetsTabOverview;
+
+  /// No description provided for @budgetsTabExpenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Expenses'**
+  String get budgetsTabExpenses;
+
+  /// No description provided for @budgetsTabBalances.
+  ///
+  /// In en, this message translates to:
+  /// **'Balances'**
+  String get budgetsTabBalances;
+
+  /// No description provided for @budgetsSetCapAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Budget Cap'**
+  String get budgetsSetCapAction;
+
+  /// No description provided for @budgetsMonthlyCapLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly Cap'**
+  String get budgetsMonthlyCapLabel;
+
+  /// No description provided for @budgetsThresholdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Alert Threshold (%)'**
+  String get budgetsThresholdLabel;
+
+  /// No description provided for @budgetsGlobalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'All Categories (Global)'**
+  String get budgetsGlobalLabel;
+
+  /// No description provided for @budgetsCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get budgetsCategoryLabel;
+
+  /// No description provided for @budgetsWarningNearLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Near limit (≥ 85%)'**
+  String get budgetsWarningNearLimit;
+
+  /// No description provided for @budgetsAlertExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget exceeded!'**
+  String get budgetsAlertExceeded;
+
+  /// No description provided for @budgetsEmptyState.
+  ///
+  /// In en, this message translates to:
+  /// **'No monthly budgets configured yet.'**
+  String get budgetsEmptyState;
+
+  /// No description provided for @expensesAddAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Expense'**
+  String get expensesAddAction;
+
+  /// No description provided for @expensesCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Split Expense'**
+  String get expensesCreateTitle;
+
+  /// No description provided for @expensesDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get expensesDescriptionLabel;
+
+  /// No description provided for @expensesDescriptionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an expense description'**
+  String get expensesDescriptionError;
+
+  /// No description provided for @expensesAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount'**
+  String get expensesAmountLabel;
+
+  /// No description provided for @expensesAmountError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a positive amount'**
+  String get expensesAmountError;
+
+  /// No description provided for @expensesCurrencyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Currency'**
+  String get expensesCurrencyLabel;
+
+  /// No description provided for @expensesExchangeRateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange Rate'**
+  String get expensesExchangeRateLabel;
+
+  /// No description provided for @expensesBaseEquivalent.
+  ///
+  /// In en, this message translates to:
+  /// **'Base total'**
+  String get expensesBaseEquivalent;
+
+  /// No description provided for @expensesPaidByLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by'**
+  String get expensesPaidByLabel;
+
+  /// No description provided for @expensesSplitTypeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Split Mode'**
+  String get expensesSplitTypeLabel;
+
+  /// No description provided for @expensesSplitEqual.
+  ///
+  /// In en, this message translates to:
+  /// **'Equal'**
+  String get expensesSplitEqual;
+
+  /// No description provided for @expensesSplitExact.
+  ///
+  /// In en, this message translates to:
+  /// **'Exact'**
+  String get expensesSplitExact;
+
+  /// No description provided for @expensesSplitPercentage.
+  ///
+  /// In en, this message translates to:
+  /// **'Percent'**
+  String get expensesSplitPercentage;
+
+  /// No description provided for @expensesSplitShares.
+  ///
+  /// In en, this message translates to:
+  /// **'Shares'**
+  String get expensesSplitShares;
+
+  /// No description provided for @expensesEmptyState.
+  ///
+  /// In en, this message translates to:
+  /// **'No expenses recorded in this workspace yet.'**
+  String get expensesEmptyState;
+
+  /// No description provided for @balancesSimplifiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Simplified Debts'**
+  String get balancesSimplifiedTitle;
+
+  /// No description provided for @balancesAllSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'All balances are settled!'**
+  String get balancesAllSettled;
+
+  /// No description provided for @balancesOwes.
+  ///
+  /// In en, this message translates to:
+  /// **'owes'**
+  String get balancesOwes;
+
+  /// No description provided for @balancesSettlementHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Settlement History'**
+  String get balancesSettlementHistory;
+
   /// No description provided for @debtSettlementAction.
   ///
   /// In en, this message translates to:
   /// **'Settle Up'**
   String get debtSettlementAction;
+
+  /// No description provided for @settlementRecordedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Settlement recorded in Cloud Firestore.'**
+  String get settlementRecordedMessage;
+
+  /// No description provided for @settlementNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment note (optional)'**
+  String get settlementNoteLabel;
+
+  /// No description provided for @settlementAmountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Settlement Amount'**
+  String get settlementAmountLabel;
 
   /// No description provided for @scoreCardTitle.
   ///

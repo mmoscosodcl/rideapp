@@ -265,7 +265,111 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetsLedgerTitle => 'Expenses & Balances';
 
   @override
+  String get budgetsTabOverview => 'Budgets';
+
+  @override
+  String get budgetsTabExpenses => 'Expenses';
+
+  @override
+  String get budgetsTabBalances => 'Balances';
+
+  @override
+  String get budgetsSetCapAction => 'Set Budget Cap';
+
+  @override
+  String get budgetsMonthlyCapLabel => 'Monthly Cap';
+
+  @override
+  String get budgetsThresholdLabel => 'Alert Threshold (%)';
+
+  @override
+  String get budgetsGlobalLabel => 'All Categories (Global)';
+
+  @override
+  String get budgetsCategoryLabel => 'Category';
+
+  @override
+  String get budgetsWarningNearLimit => 'Near limit (≥ 85%)';
+
+  @override
+  String get budgetsAlertExceeded => 'Budget exceeded!';
+
+  @override
+  String get budgetsEmptyState => 'No monthly budgets configured yet.';
+
+  @override
+  String get expensesAddAction => 'Log Expense';
+
+  @override
+  String get expensesCreateTitle => 'Log Split Expense';
+
+  @override
+  String get expensesDescriptionLabel => 'Description';
+
+  @override
+  String get expensesDescriptionError => 'Enter an expense description';
+
+  @override
+  String get expensesAmountLabel => 'Amount';
+
+  @override
+  String get expensesAmountError => 'Enter a positive amount';
+
+  @override
+  String get expensesCurrencyLabel => 'Currency';
+
+  @override
+  String get expensesExchangeRateLabel => 'Exchange Rate';
+
+  @override
+  String get expensesBaseEquivalent => 'Base total';
+
+  @override
+  String get expensesPaidByLabel => 'Paid by';
+
+  @override
+  String get expensesSplitTypeLabel => 'Split Mode';
+
+  @override
+  String get expensesSplitEqual => 'Equal';
+
+  @override
+  String get expensesSplitExact => 'Exact';
+
+  @override
+  String get expensesSplitPercentage => 'Percent';
+
+  @override
+  String get expensesSplitShares => 'Shares';
+
+  @override
+  String get expensesEmptyState =>
+      'No expenses recorded in this workspace yet.';
+
+  @override
+  String get balancesSimplifiedTitle => 'Simplified Debts';
+
+  @override
+  String get balancesAllSettled => 'All balances are settled!';
+
+  @override
+  String get balancesOwes => 'owes';
+
+  @override
+  String get balancesSettlementHistory => 'Settlement History';
+
+  @override
   String get debtSettlementAction => 'Settle Up';
+
+  @override
+  String get settlementRecordedMessage =>
+      'Settlement recorded in Cloud Firestore.';
+
+  @override
+  String get settlementNoteLabel => 'Payment note (optional)';
+
+  @override
+  String get settlementAmountLabel => 'Settlement Amount';
 
   @override
   String get scoreCardTitle => 'Score & Review';

@@ -102,7 +102,18 @@ rules_version = '2';
 //            receiptUrl (optional nullable empty or http(s) URL <= 1000 chars), expenseDate (timestamp),
 //            + embedded operational metadata (createdBy, createdAt, updatedBy, updatedAt,
 //              deletedBy, deletedAt, isDeleted, version).
-//        - scores/{scoreId} Fields: Domain-validated fields + embedded operational metadata.
+//        - scores/{scoreId} Fields: id (1..128, == scoreId, immutable), workspaceId (1..128, == wsId, immutable),
+//            title (string 1..160), overallScore (number 1.0..10.0),
+//            ratings (map, 1..30 criteria entries),
+//            weights (optional nullable map, <= 30 criteria entries),
+//            review (optional nullable string 0..5000),
+//            visibility (enum: 'private' | 'group' | 'public'),
+//            photoCleanUrl (optional nullable string 0..1000; local path or https URL),
+//            photoWatermarkedUrl (optional nullable string 0..1000; local path or https URL),
+//            location (optional nullable map with strict keys: lat, lng, accuracy, altitude, geohash, addressText, privacy),
+//            authorDisplayName (optional nullable string 0..100),
+//            + embedded operational metadata (createdBy, createdAt, updatedBy, updatedAt,
+//              deletedBy, deletedAt, isDeleted, version).
 //        Access: Member read; owner/admin/editor create & update with optimistic locking; delete denied.
 //
 //    3e. Subcollection: workspaces/{wsId}/budgets/{budgetId}
@@ -875,25 +886,78 @@ service cloud.firestore {
         isValidEmbeddedFields(data);
     }
 
+    // Validate core identity, title & overall numeric score on `scores/{scoreId}`
+    function isValidScoreCore(data, wsId, scoreId) {
+      return isValidString(data.id, 1, 128) &&
+        data.id == scoreId &&
+        isValidString(data.workspaceId, 1, 128) &&
+        data.workspaceId == wsId &&
+        isValidString(data.title, 1, 160) &&
+        data.overallScore is number &&
+        data.overallScore >= 1.0 &&
+        data.overallScore <= 10.0;
+    }
+
+    // Validate ratings, weights, review & visibility on `scores/{scoreId}`
+    function isValidScoreContent(data) {
+      return data.ratings is map &&
+        data.ratings.size() >= 1 &&
+        data.ratings.size() <= 30 &&
+        (!('weights' in data) ||
+          data.weights == null ||
+          (data.weights is map && data.weights.size() <= 30)) &&
+        isValidOptionalString(data, 'review', 0, 5000) &&
+        data.visibility is string &&
+        data.visibility in ['private', 'group', 'public'];
+    }
+
+    // Validate optional photo paths/URLs & author display name on `scores/{scoreId}`
+    function isValidScoreMediaAndAuthor(data) {
+      return isValidOptionalString(data, 'photoCleanUrl', 0, 1000) &&
+        isValidOptionalString(data, 'photoWatermarkedUrl', 0, 1000) &&
+        isValidOptionalString(data, 'authorDisplayName', 0, 100);
+    }
+
+    // Validate optional Blueprint Section 3 `location` map on `workspaces/{wsId}/scores/{scoreId}`
+    function isValidScoreLocation(loc) {
+      return loc == null ||
+        (loc is map &&
+          loc.keys().hasOnly([
+            'lat',
+            'lng',
+            'accuracy',
+            'altitude',
+            'geohash',
+            'addressText',
+            'privacy'
+          ]) &&
+          isValidOptionalNumber(loc, 'lat', -90.0, 90.0) &&
+          isValidOptionalNumber(loc, 'lng', -180.0, 180.0) &&
+          isValidOptionalNumber(loc, 'accuracy', -1.0, 1000000.0) &&
+          isValidOptionalNumber(loc, 'altitude', -10000.0, 100000.0) &&
+          isValidOptionalString(loc, 'geohash', 0, 12) &&
+          isValidOptionalString(loc, 'addressText', 0, 300) &&
+          (!('privacy' in loc) ||
+            loc.privacy == null ||
+            (loc.privacy is string &&
+              loc.privacy in ['exact', 'cityOnly', 'stripped'])));
+    }
+
     // Strict schema & type validation for `workspaces/{wsId}/scores/{scoreId}`
     function isValidScore(data, wsId, scoreId) {
       return hasOnlyAllowedFields([
           'id',
           'workspaceId',
           'title',
-          'venueName',
-          'categoryId',
-          'rating',
-          'maxRating',
+          'overallScore',
+          'ratings',
+          'weights',
           'review',
-          'tags',
-          'mediaUrls',
-          'locationName',
-          'latitude',
-          'longitude',
-          'gpsPrivacy',
-          'isPublic',
-          'visitedAt',
+          'visibility',
+          'photoCleanUrl',
+          'photoWatermarkedUrl',
+          'location',
+          'authorDisplayName',
           'createdBy',
           'createdAt',
           'updatedBy',
@@ -905,41 +969,16 @@ service cloud.firestore {
         ]) &&
         hasRequiredFields([
           'id',
+          'workspaceId',
           'title',
-          'rating',
-          'createdBy',
-          'createdAt',
-          'updatedBy',
-          'updatedAt',
-          'isDeleted',
-          'version'
+          'overallScore',
+          'ratings',
+          'visibility'
         ]) &&
-        isValidString(data.id, 1, 128) &&
-        data.id == scoreId &&
-        isValidOptionalWorkspaceId(data, wsId) &&
-        isValidString(data.title, 1, 160) &&
-        isValidOptionalString(data, 'venueName', 0, 160) &&
-        isValidOptionalString(data, 'categoryId', 1, 128) &&
-        data.rating is number &&
-        data.rating >= 0 &&
-        data.rating <= 100 &&
-        (!('maxRating' in data) ||
-          data.maxRating == null ||
-          (data.maxRating is number &&
-            data.maxRating > 0 &&
-            data.maxRating <= 100 &&
-            data.rating <= data.maxRating)) &&
-        isValidOptionalString(data, 'review', 0, 5000) &&
-        isValidOptionalStringList(data, 'tags', 20, 600) &&
-        isValidOptionalStringList(data, 'mediaUrls', 20, 20000) &&
-        isValidOptionalString(data, 'locationName', 0, 160) &&
-        isValidOptionalNumber(data, 'latitude', -90, 90) &&
-        isValidOptionalNumber(data, 'longitude', -180, 180) &&
-        (!('gpsPrivacy' in data) ||
-          data.gpsPrivacy == null ||
-          (data.gpsPrivacy is string && data.gpsPrivacy in ['exact', 'cityOnly', 'stripped'])) &&
-        isValidOptionalBool(data, 'isPublic') &&
-        isValidOptionalTimestamp(data, 'visitedAt') &&
+        isValidScoreCore(data, wsId, scoreId) &&
+        isValidScoreContent(data) &&
+        isValidScoreMediaAndAuthor(data) &&
+        (!('location' in data) || isValidScoreLocation(data.location)) &&
         isValidEmbeddedFields(data);
     }
 

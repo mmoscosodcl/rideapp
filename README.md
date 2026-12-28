@@ -58,6 +58,21 @@ npx -y firebase-tools@latest deploy --only auth
 
 ## Sprint Progress & Happy-Path Screenshots
 
+### Sprint 6 — Scores, Custom Weighted Rubrics & Branded Hybrid Sharing
+- Pure domain scoring & export engines (`lib/features/scores/domain/`):
+  - `WeightedScoreCalculator`: computes `1.0–10.0` weighted overall scores across custom per-category weights (`0.5x–3.0x`) with clamping and 0.1-precision rounding.
+  - `ScoreMarkdownExporter`: generates clean messaging-ready Markdown respecting 3-tier GPS privacy redaction and visibility scope (`private`, `group`, `public`).
+- Firestore Data Layer, BLoC & Hybrid Sharing UI (`lib/features/scores/`):
+  - `FirebaseScoresRepository` (`workspaces/{wsId}/scores/{scoreId}` + `public_scores/{scoreId}` read stream) and `ScoresBloc`.
+  - `CreateScoreScreen` (integrating Sprint 5's `MediaCapturePreviewSheet` for GPS-watermarked photos, custom weighted sliders, and visibility controls), `ScoresListScreen` (Workspace vs. Public Feed tabs), `BrandedScoreCardWidget` + `BrandedScoreShareSheet` (rasterized PNG sharing via `share_plus` + Markdown copy), and `PublicScoreShareScreen` mapped to `/s/:scoreId` (accessible without login).
+- **Verification:** `flutter analyze` (0 issues), `flutter test` (**73/73 passed**), optimized Blueprint Section 3 `isValidScore` + 7-key `isValidScoreLocation` rules deployed live (staying well within Firestore's 1,000-expression limit), `Pixel_10` Android emulator happy path verified end-to-end.
+
+| 1. Create Score (`9.4/10`, GPS Photo, `Public`) | 2. Scores Feed (Live Firestore Sync) | 3. Branded Share Card (`PNG` / `Markdown`) | 4. Public Landing Page (`/s/:scoreId`) |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/sprint-06/01_create_score.png" alt="Create Weighted Score" width="200" /> | <img src="docs/sprint-06/02_scores_feed.png" alt="Scores Feed" width="200" /> | <img src="docs/sprint-06/03_branded_share_card.png" alt="Branded Score Share Card" width="200" /> | <img src="docs/sprint-06/04_public_score_landing.png" alt="Public Score Landing Page" width="200" /> |
+
+---
+
 ### Sprint 5 — Camera, GPS, 3-Tier Privacy Redaction & Dual Media Pipeline (`media_gps`)
 - Pure domain spatial engines (`lib/features/media_gps/domain/`):
   - `GeohashEncoder`: Base32 Geohash encoder/decoder (`precision: 7` exact / `precision: 4` city-only).

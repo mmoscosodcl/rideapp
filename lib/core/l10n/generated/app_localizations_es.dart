@@ -379,6 +379,85 @@ class AppLocalizationsEs extends AppLocalizations {
   String get shareCardAction => 'Compartir Tarjeta';
 
   @override
+  String get scoresFeedTitle => 'Puntuaciones y Reseñas';
+
+  @override
+  String get scoresTabWorkspace => 'Espacio';
+
+  @override
+  String get scoresTabPublic => 'Feed Público';
+
+  @override
+  String get scoresCreateAction => 'Nueva Reseña';
+
+  @override
+  String get scoresCreateTitle => 'Crear Puntuación y Reseña';
+
+  @override
+  String get scoresTitleLabel => 'Título de Ruta / Lugar';
+
+  @override
+  String get scoresTitleError => 'Ingresa un título para la puntuación';
+
+  @override
+  String get scoresReviewLabel => 'Notas de reseña (opcional)';
+
+  @override
+  String get scoresOverallLabel => 'Puntaje General';
+
+  @override
+  String get scoresRubricTitle => 'Rúbrica Ponderada (1.0 - 10.0)';
+
+  @override
+  String get scoresWeightLabel => 'Peso';
+
+  @override
+  String get scoresVisibilityLabel => 'Visibilidad';
+
+  @override
+  String get scoresVisibilityPrivate => 'Privado';
+
+  @override
+  String get scoresVisibilityGroup => 'Grupo';
+
+  @override
+  String get scoresVisibilityPublic => 'Público';
+
+  @override
+  String get scoresAttachPhotoAction => 'Capturar / Adjuntar Foto GPS';
+
+  @override
+  String get scoresPhotoAttachedLabel => 'Foto GPS Adjunta';
+
+  @override
+  String get scoresEmptyWorkspace => 'Aún no hay puntuaciones en este espacio.';
+
+  @override
+  String get scoresEmptyPublic => 'Aún no hay puntuaciones públicas.';
+
+  @override
+  String get scoresCopyMarkdownAction => 'Copiar Markdown';
+
+  @override
+  String get scoresMarkdownCopied => 'Markdown copiado al portapapeles.';
+
+  @override
+  String get scoresSharePngAction => 'Compartir Tarjeta PNG';
+
+  @override
+  String get scoresOpenPublicLinkAction => 'Vista Pública';
+
+  @override
+  String get scoresPublicLandingTitle => 'Tarjeta Pública';
+
+  @override
+  String get scoresSavedMessage => 'Puntuación guardada en Cloud Firestore.';
+
+  @override
+  String get scoresNotFoundMessage =>
+      'Puntuación no encontrada o no disponible públicamente.';
+
+  @override
   String get privacyExact => 'Ubicación Exacta';
 
   @override

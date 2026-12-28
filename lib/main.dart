@@ -36,6 +36,10 @@ import 'package:rideapp/features/notes/domain/repositories/notes_repository.dart
 import 'package:rideapp/features/notes/domain/repositories/voice_input_service.dart';
 import 'package:rideapp/features/notes/presentation/bloc/notes_bloc.dart';
 import 'package:rideapp/features/notes/presentation/bloc/notes_event.dart';
+import 'package:rideapp/features/scores/data/repositories/firebase_scores_repository.dart';
+import 'package:rideapp/features/scores/domain/repositories/scores_repository.dart';
+import 'package:rideapp/features/scores/presentation/bloc/scores_bloc.dart';
+import 'package:rideapp/features/scores/presentation/bloc/scores_event.dart';
 import 'package:rideapp/features/workspaces/data/repositories/firebase_social_repository.dart';
 import 'package:rideapp/features/workspaces/data/repositories/firebase_workspaces_repository.dart';
 import 'package:rideapp/features/workspaces/domain/repositories/social_repository.dart';
@@ -76,6 +80,7 @@ Future<void> main() async {
       socialRepository: FirebaseSocialRepository(),
       notesRepository: FirebaseNotesRepository(),
       budgetsRepository: FirebaseBudgetsRepository(),
+      scoresRepository: FirebaseScoresRepository(),
       voiceInputService: DeviceVoiceInputService(),
       syncQueueService: SyncQueueService(box: syncQueueBox),
       preferencesBox: preferencesBox,
@@ -92,12 +97,14 @@ class RideApp extends StatefulWidget {
     required this.notesRepository,
     required this.budgetsRepository,
     required this.voiceInputService,
+    ScoresRepository? scoresRepository,
     CameraRepository? cameraRepository,
     LocationRepository? locationRepository,
     MediaStorageRepository? mediaStorageRepository,
     SyncQueueService? syncQueueService,
     this.preferencesBox,
-  })  : _cameraRepository = cameraRepository,
+  })  : _scoresRepository = scoresRepository,
+        _cameraRepository = cameraRepository,
         _locationRepository = locationRepository,
         _mediaStorageRepository = mediaStorageRepository,
         _syncQueueService = syncQueueService;
@@ -108,6 +115,7 @@ class RideApp extends StatefulWidget {
   final NotesRepository notesRepository;
   final BudgetsRepository budgetsRepository;
   final VoiceInputService voiceInputService;
+  final ScoresRepository? _scoresRepository;
   final CameraRepository? _cameraRepository;
   final LocationRepository? _locationRepository;
   final MediaStorageRepository? _mediaStorageRepository;
@@ -124,6 +132,8 @@ class _RideAppState extends State<RideApp> {
   late final SocialCubit _socialCubit;
   late final NotesBloc _notesBloc;
   late final BudgetsBloc _budgetsBloc;
+  late final ScoresRepository _scoresRepository;
+  late final ScoresBloc _scoresBloc;
   late final CameraRepository _cameraRepository;
   late final LocationRepository _locationRepository;
   late final MediaStorageRepository _mediaStorageRepository;
@@ -143,6 +153,8 @@ class _RideAppState extends State<RideApp> {
     _socialCubit = SocialCubit(socialRepository: widget.socialRepository);
     _notesBloc = NotesBloc(notesRepository: widget.notesRepository);
     _budgetsBloc = BudgetsBloc(budgetsRepository: widget.budgetsRepository);
+    _scoresRepository = widget._scoresRepository ?? FirebaseScoresRepository();
+    _scoresBloc = ScoresBloc(scoresRepository: _scoresRepository);
     _cameraRepository = widget._cameraRepository ?? DeviceCameraRepository();
     _locationRepository =
         widget._locationRepository ?? const DeviceLocationRepository();
@@ -168,6 +180,7 @@ class _RideAppState extends State<RideApp> {
     _socialCubit.close();
     _notesBloc.close();
     _budgetsBloc.close();
+    _scoresBloc.close();
     _mediaGpsBloc.close();
     _syncQueueBloc.close();
     _localeCubit.close();
@@ -203,6 +216,7 @@ class _RideAppState extends State<RideApp> {
       _workspacesBloc.add(const WorkspacesCleared());
       _notesBloc.add(const NotesCleared());
       _budgetsBloc.add(const BudgetsCleared());
+      _scoresBloc.add(const ScoresCleared());
       _mediaGpsBloc.add(const MediaGpsDraftCleared());
       _socialCubit.clear();
     }
@@ -228,6 +242,7 @@ class _RideAppState extends State<RideApp> {
         RepositoryProvider<BudgetsRepository>.value(
           value: widget.budgetsRepository,
         ),
+        RepositoryProvider<ScoresRepository>.value(value: _scoresRepository),
         RepositoryProvider<CameraRepository>.value(value: _cameraRepository),
         RepositoryProvider<LocationRepository>.value(value: _locationRepository),
         RepositoryProvider<MediaStorageRepository>.value(
@@ -244,6 +259,7 @@ class _RideAppState extends State<RideApp> {
           BlocProvider<SocialCubit>.value(value: _socialCubit),
           BlocProvider<NotesBloc>.value(value: _notesBloc),
           BlocProvider<BudgetsBloc>.value(value: _budgetsBloc),
+          BlocProvider<ScoresBloc>.value(value: _scoresBloc),
           BlocProvider<MediaGpsBloc>.value(value: _mediaGpsBloc),
           BlocProvider<SyncQueueBloc>.value(value: _syncQueueBloc),
           BlocProvider<LocaleCubit>.value(value: _localeCubit),
@@ -276,9 +292,11 @@ class _RideAppState extends State<RideApp> {
                 if (wsId != null) {
                   _notesBloc.add(NotesWorkspaceSubscribed(wsId));
                   _budgetsBloc.add(BudgetsWorkspaceSubscribed(wsId));
+                  _scoresBloc.add(ScoresWorkspaceSubscribed(wsId));
                 } else {
                   _notesBloc.add(const NotesCleared());
                   _budgetsBloc.add(const BudgetsCleared());
+                  _scoresBloc.add(const ScoresCleared());
                 }
               },
             ),

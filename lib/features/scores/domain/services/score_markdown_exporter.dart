@@ -1,0 +1,50 @@
+import 'package:rideapp/features/auth/domain/entities/user_preferences.dart';
+import 'package:rideapp/features/scores/domain/entities/score_entity.dart';
+
+/// Pure clean-text Markdown exporter for hybrid sharing (Blueprint Section 2.D).
+class ScoreMarkdownExporter {
+  const ScoreMarkdownExporter._();
+
+  static String export(ScoreEntity score) {
+    final buffer = StringBuffer()
+      ..writeln('# ${score.title}')
+      ..writeln('**Overall Score:** ${score.overallScore.toStringAsFixed(1)} / 10.0 ⭐')
+      ..writeln('**By:** ${score.authorDisplayName}');
+
+    final loc = score.location;
+    if (loc != null && loc.privacy != GpsPrivacy.stripped) {
+      final locationSummary = loc.addressText ?? loc.formattedCoordinates;
+      if (locationSummary != null && locationSummary.isNotEmpty) {
+        buffer.writeln('**Location:** $locationSummary');
+      }
+    }
+
+    buffer
+      ..writeln()
+      ..writeln('## Category Breakdown');
+    for (final entry in score.ratings.entries) {
+      final label = ScoreEntity.formatCriterionLabel(entry.key);
+      final weight = score.weights[entry.key] ?? 1.0;
+      final weightTag =
+          weight == 1.0 ? '' : ' (${weight.toStringAsFixed(1)}x)';
+      buffer.writeln(
+        '- **$label**$weightTag: ${entry.value.toStringAsFixed(1)} / 10.0',
+      );
+    }
+
+    final review = score.review?.trim();
+    if (review != null && review.isNotEmpty) {
+      buffer
+        ..writeln()
+        ..writeln('> $review');
+    }
+
+    buffer.writeln();
+    if (score.visibility == ScoreVisibility.public) {
+      buffer.writeln('🔗 ${score.publicShareUrl}');
+    }
+    buffer.write('_Shared via rideapp_');
+
+    return buffer.toString();
+  }
+}

@@ -13,6 +13,9 @@ import 'package:rideapp/features/budgets/presentation/screens/budgets_ledger_scr
 import 'package:rideapp/features/media_gps/presentation/widgets/media_capture_preview_sheet.dart';
 import 'package:rideapp/features/notes/presentation/screens/note_editor_screen.dart';
 import 'package:rideapp/features/notes/presentation/screens/notes_list_screen.dart';
+import 'package:rideapp/features/scores/presentation/screens/create_score_screen.dart';
+import 'package:rideapp/features/scores/presentation/screens/public_score_share_screen.dart';
+import 'package:rideapp/features/scores/presentation/screens/scores_list_screen.dart';
 import 'package:rideapp/features/workspaces/presentation/screens/accept_invite_screen.dart';
 import 'package:rideapp/features/workspaces/presentation/screens/community_social_screen.dart';
 import 'package:rideapp/features/workspaces/presentation/screens/workspace_detail_screen.dart';
@@ -46,6 +49,11 @@ GoRouter createAppRouter(AuthBloc authBloc) {
       final location = state.matchedLocation;
       final isAuthRoute = location == '/auth';
       final isSplashRoute = location == '/splash';
+      final isPublicShareRoute = location.startsWith('/s/');
+
+      if (isPublicShareRoute) {
+        return null;
+      }
 
       if (authState.status == AuthStatus.unknown) {
         return isSplashRoute ? null : '/splash';
@@ -79,6 +87,12 @@ GoRouter createAppRouter(AuthBloc authBloc) {
       GoRoute(
         path: '/media-gps',
         builder: (context, state) => const MediaCapturePreviewSheet(),
+      ),
+      GoRoute(
+        path: '/s/:scoreId',
+        builder: (context, state) => PublicScoreShareScreen(
+          scoreId: state.pathParameters['scoreId']!,
+        ),
       ),
       GoRoute(
         path: '/attention-center',
@@ -130,6 +144,12 @@ GoRouter createAppRouter(AuthBloc authBloc) {
                           workspaceId: state.pathParameters['wsId']!,
                         ),
                       ),
+                      GoRoute(
+                        path: 'scores/new',
+                        builder: (context, state) => CreateScoreScreen(
+                          workspaceId: state.pathParameters['wsId']!,
+                        ),
+                      ),
                     ],
                   ),
                 ],
@@ -156,7 +176,7 @@ GoRouter createAppRouter(AuthBloc authBloc) {
             routes: [
               GoRoute(
                 path: '/scores',
-                builder: (context, state) => const MediaCapturePreviewSheet(),
+                builder: (context, state) => const ScoresListScreen(),
               ),
             ],
           ),

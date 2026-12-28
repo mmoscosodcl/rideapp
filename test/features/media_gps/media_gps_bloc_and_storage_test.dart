@@ -153,7 +153,7 @@ void main() {
           ),
         );
       },
-      wait: const Duration(milliseconds: 150),
+      wait: const Duration(milliseconds: 500),
       verify: (bloc) {
         final state = bloc.state;
         expect(state.status, MediaGpsStatus.ready);

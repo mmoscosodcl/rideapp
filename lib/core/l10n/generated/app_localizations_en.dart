@@ -378,6 +378,85 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareCardAction => 'Share Score Card';
 
   @override
+  String get scoresFeedTitle => 'Scores & Reviews';
+
+  @override
+  String get scoresTabWorkspace => 'Workspace';
+
+  @override
+  String get scoresTabPublic => 'Public Feed';
+
+  @override
+  String get scoresCreateAction => 'New Score';
+
+  @override
+  String get scoresCreateTitle => 'Create Score & Review';
+
+  @override
+  String get scoresTitleLabel => 'Ride / Spot Title';
+
+  @override
+  String get scoresTitleError => 'Enter a title for this score';
+
+  @override
+  String get scoresReviewLabel => 'Review notes (optional)';
+
+  @override
+  String get scoresOverallLabel => 'Overall Score';
+
+  @override
+  String get scoresRubricTitle => 'Weighted Rubric (1.0 - 10.0)';
+
+  @override
+  String get scoresWeightLabel => 'Weight';
+
+  @override
+  String get scoresVisibilityLabel => 'Visibility Scope';
+
+  @override
+  String get scoresVisibilityPrivate => 'Private';
+
+  @override
+  String get scoresVisibilityGroup => 'Group';
+
+  @override
+  String get scoresVisibilityPublic => 'Public';
+
+  @override
+  String get scoresAttachPhotoAction => 'Capture / Attach GPS Photo';
+
+  @override
+  String get scoresPhotoAttachedLabel => 'GPS Photo Attached';
+
+  @override
+  String get scoresEmptyWorkspace => 'No scores logged in this workspace yet.';
+
+  @override
+  String get scoresEmptyPublic => 'No public scores published yet.';
+
+  @override
+  String get scoresCopyMarkdownAction => 'Copy Markdown';
+
+  @override
+  String get scoresMarkdownCopied => 'Score Markdown copied to clipboard.';
+
+  @override
+  String get scoresSharePngAction => 'Share PNG Card';
+
+  @override
+  String get scoresOpenPublicLinkAction => 'Public Landing Page';
+
+  @override
+  String get scoresPublicLandingTitle => 'Public Score Card';
+
+  @override
+  String get scoresSavedMessage => 'Score saved to Cloud Firestore.';
+
+  @override
+  String get scoresNotFoundMessage =>
+      'Score not found or not publicly available.';
+
+  @override
   String get privacyExact => 'Exact Location';
 
   @override

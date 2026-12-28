@@ -14,6 +14,8 @@ import 'package:rideapp/features/budgets/domain/repositories/budgets_repository.
 import 'package:rideapp/features/notes/domain/entities/note_entity.dart';
 import 'package:rideapp/features/notes/domain/repositories/notes_repository.dart';
 import 'package:rideapp/features/notes/domain/repositories/voice_input_service.dart';
+import 'package:rideapp/features/scores/domain/entities/score_entity.dart';
+import 'package:rideapp/features/scores/domain/repositories/scores_repository.dart';
 import 'package:rideapp/features/workspaces/domain/entities/public_profile_entity.dart';
 import 'package:rideapp/features/workspaces/domain/entities/workspace_entity.dart';
 import 'package:rideapp/features/workspaces/domain/entities/workspace_invite_entity.dart';
@@ -32,6 +34,8 @@ class MockNotesRepository extends Mock implements NotesRepository {}
 
 class MockBudgetsRepository extends Mock implements BudgetsRepository {}
 
+class MockScoresRepository extends Mock implements ScoresRepository {}
+
 class MockVoiceInputService extends Mock implements VoiceInputService {}
 
 void main() {
@@ -40,6 +44,7 @@ void main() {
   late MockSocialRepository socialRepo;
   late MockNotesRepository notesRepo;
   late MockBudgetsRepository budgetsRepo;
+  late MockScoresRepository scoresRepo;
   late MockVoiceInputService voiceService;
   late StreamController<AuthSession?> authController;
   late StreamController<UserProfileEntity?> profileController;
@@ -84,6 +89,7 @@ void main() {
     socialRepo = MockSocialRepository();
     notesRepo = MockNotesRepository();
     budgetsRepo = MockBudgetsRepository();
+    scoresRepo = MockScoresRepository();
     voiceService = MockVoiceInputService();
     authController = StreamController<AuthSession?>.broadcast();
     profileController = StreamController<UserProfileEntity?>.broadcast();
@@ -145,6 +151,10 @@ void main() {
         .thenAnswer((_) => Stream<List<ExpenseEntity>>.value(const []));
     when(() => budgetsRepo.watchSettlements(any()))
         .thenAnswer((_) => Stream<List<SettlementEntity>>.value(const []));
+    when(() => scoresRepo.watchWorkspaceScores(any()))
+        .thenAnswer((_) => Stream<List<ScoreEntity>>.value(const []));
+    when(() => scoresRepo.watchPublicScores())
+        .thenAnswer((_) => Stream<List<ScoreEntity>>.value(const []));
     when(() => voiceService.isListening).thenReturn(false);
     when(() => voiceService.stopAndPurge()).thenAnswer((_) async {});
   });
@@ -161,6 +171,7 @@ void main() {
       socialRepository: socialRepo,
       notesRepository: notesRepo,
       budgetsRepository: budgetsRepo,
+      scoresRepository: scoresRepo,
       voiceInputService: voiceService,
     );
   }

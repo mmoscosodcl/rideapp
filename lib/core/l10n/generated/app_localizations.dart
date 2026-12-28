@@ -812,6 +812,162 @@ abstract class AppLocalizations {
   /// **'Share Score Card'**
   String get shareCardAction;
 
+  /// No description provided for @scoresFeedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scores & Reviews'**
+  String get scoresFeedTitle;
+
+  /// No description provided for @scoresTabWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace'**
+  String get scoresTabWorkspace;
+
+  /// No description provided for @scoresTabPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Public Feed'**
+  String get scoresTabPublic;
+
+  /// No description provided for @scoresCreateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'New Score'**
+  String get scoresCreateAction;
+
+  /// No description provided for @scoresCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Score & Review'**
+  String get scoresCreateTitle;
+
+  /// No description provided for @scoresTitleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Ride / Spot Title'**
+  String get scoresTitleLabel;
+
+  /// No description provided for @scoresTitleError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a title for this score'**
+  String get scoresTitleError;
+
+  /// No description provided for @scoresReviewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Review notes (optional)'**
+  String get scoresReviewLabel;
+
+  /// No description provided for @scoresOverallLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Overall Score'**
+  String get scoresOverallLabel;
+
+  /// No description provided for @scoresRubricTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weighted Rubric (1.0 - 10.0)'**
+  String get scoresRubricTitle;
+
+  /// No description provided for @scoresWeightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get scoresWeightLabel;
+
+  /// No description provided for @scoresVisibilityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility Scope'**
+  String get scoresVisibilityLabel;
+
+  /// No description provided for @scoresVisibilityPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Private'**
+  String get scoresVisibilityPrivate;
+
+  /// No description provided for @scoresVisibilityGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get scoresVisibilityGroup;
+
+  /// No description provided for @scoresVisibilityPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'Public'**
+  String get scoresVisibilityPublic;
+
+  /// No description provided for @scoresAttachPhotoAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture / Attach GPS Photo'**
+  String get scoresAttachPhotoAction;
+
+  /// No description provided for @scoresPhotoAttachedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS Photo Attached'**
+  String get scoresPhotoAttachedLabel;
+
+  /// No description provided for @scoresEmptyWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'No scores logged in this workspace yet.'**
+  String get scoresEmptyWorkspace;
+
+  /// No description provided for @scoresEmptyPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'No public scores published yet.'**
+  String get scoresEmptyPublic;
+
+  /// No description provided for @scoresCopyMarkdownAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy Markdown'**
+  String get scoresCopyMarkdownAction;
+
+  /// No description provided for @scoresMarkdownCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Score Markdown copied to clipboard.'**
+  String get scoresMarkdownCopied;
+
+  /// No description provided for @scoresSharePngAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Share PNG Card'**
+  String get scoresSharePngAction;
+
+  /// No description provided for @scoresOpenPublicLinkAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Public Landing Page'**
+  String get scoresOpenPublicLinkAction;
+
+  /// No description provided for @scoresPublicLandingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Public Score Card'**
+  String get scoresPublicLandingTitle;
+
+  /// No description provided for @scoresSavedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Score saved to Cloud Firestore.'**
+  String get scoresSavedMessage;
+
+  /// No description provided for @scoresNotFoundMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Score not found or not publicly available.'**
+  String get scoresNotFoundMessage;
+
   /// No description provided for @privacyExact.
   ///
   /// In en, this message translates to:

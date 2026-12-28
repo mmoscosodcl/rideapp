@@ -55,7 +55,22 @@ class SpatialMetadata extends Equatable {
     return '$y-$m-$d $h:$min UTC';
   }
 
-  /// Serializes to Blueprint Section 3 `location` map format.
+  /// Serializes to Blueprint Section 3 compact Firestore `location` map
+  /// (strictly the 7 canonical fields, omitting null values).
+  Map<String, dynamic> toFirestoreMap() {
+    return <String, dynamic>{
+      if (lat != null) 'lat': lat,
+      if (lng != null) 'lng': lng,
+      if (accuracy != null) 'accuracy': accuracy,
+      if (altitude != null) 'altitude': altitude,
+      if (geohash != null && geohash!.isNotEmpty) 'geohash': geohash,
+      if (addressText != null && addressText!.isNotEmpty)
+        'addressText': addressText,
+      'privacy': privacy.firestoreValue,
+    };
+  }
+
+  /// Serializes full spatial metadata for local device manifest storage.
   Map<String, dynamic> toMap() {
     return <String, dynamic>{
       'lat': lat,

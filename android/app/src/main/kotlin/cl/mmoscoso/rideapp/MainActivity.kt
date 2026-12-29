@@ -1,4 +1,4 @@
-package com.example.rideapp
+package cl.mmoscoso.rideapp
 
 import io.flutter.embedding.android.FlutterActivity
 

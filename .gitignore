@@ -51,3 +51,9 @@ lib/firebase_options.dart
 android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
 macos/Runner/GoogleService-Info.plist
+
+# Android release signing secrets (NEVER commit!)
+android/key.properties
+*.jks
+*.keystore
+*.p12

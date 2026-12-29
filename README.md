@@ -9,8 +9,19 @@ Cross-platform Flutter application built with **Clean Architecture**, **BLoC**, 
 | **Firebase Project** | `rideapp` (`rideapp-mmoscoso`) |
 | **Authentication Providers** | Email/Password, Google Sign-In, Anonymous |
 | **Database** | Cloud Firestore — `(default)` Standard edition (`us-central1`, offline persistence enabled) |
-| **Security Rules & Indexes** | [`firestore.rules`](firestore.rules) & [`firestore.indexes.json`](firestore.indexes.json) (multi-tenant workspace RBAC, server-verified single-use invites, PII separation `users/{uid}` vs `public_profiles/{uid}`, validated `notes`/`budgets`/`expenses`/`settlements`/`scores`/`notifications`, optimistic locking `version`, zero hard deletes on operational collections, `notes` reminder `COLLECTION_GROUP` index, default-deny) |
+| **Security Rules & Indexes** | [`firestore.rules`](firestore.rules) & [`firestore.indexes.json`](firestore.indexes.json) (multi-tenant workspace RBAC, server-verified single-use invites, PII separation `users/{uid}` vs `public_profiles/{uid}`, validated `notes`/`budgets`/`expenses`/`settlements`/`scores`/`categories`/`notifications`, custom score categories + 3 scoring modes, optimistic locking `version`, zero hard deletes on operational collections, `notes` reminder `COLLECTION_GROUP` index, default-deny) |
 | **Cloud Functions (2nd Gen)** | [`functions/`](functions/) — TypeScript Node 20 suite (7 Blueprint Section 7 triggers in `us-central1`, Spark-safe locally compiled & tested; deployable in 1 command if upgraded to Blaze) |
+
+## Demo Account (Public Sandbox)
+
+You can sign in directly with the shared non-personal sandbox account to explore the pre-populated **`Andes Roadtrip`** workspace (notes, budgets, multi-currency split expenses, settlements, Score Everything reviews, Attention Center alerts, and Audit Trail):
+
+| Field | Value |
+| --- | --- |
+| **Email** | `rider.demo@rideapp.test` |
+| **Password** | `RideApp2026` |
+
+> **Security Notice:** This is a dedicated, disposable sandbox account containing zero personal data — never publish personal or admin credentials in a public repository.
 
 ## Architecture (Clean Architecture + Feature-First)
 
@@ -30,7 +41,7 @@ lib/
 │   ├── notes/             # Sprint 3: NotesBloc, Reorderable Checklists, Bilingual Voice-to-Text, Portability
 │   ├── budgets/           # Sprint 4: BudgetsBloc, Multi-Currency Splits, Debt Simplifier, Settlements
 │   ├── media_gps/         # Sprint 5: MediaGpsBloc, Geohash, 3-Tier Privacy Redaction, Local Dual Media
-│   ├── scores/            # Sprint 6: ScoresBloc, Weighted Rubrics, Branded PNG/Markdown Sharing, /s/:id
+│   ├── scores/            # Sprint 6 & 8: Score Everything (Built-in + Custom Categories, Weighted Rubric, 5-Point Likert, Like/Dislike, Branded PNG/Markdown Sharing, /s/:id)
 │   └── attention_center/  # Sprint 7: NotificationsBloc, Deep-Link Resolver, Workspace Audit Trail Viewer
 ├── firebase_options.dart
 └── main.dart
@@ -71,6 +82,27 @@ cd functions && npm install && npm test
 ```
 
 ## Sprint Progress & Happy-Path Screenshots
+
+### Sprint 8 — "Score Everything": Custom User Categories, 5-Point Likert & Like / Dislike
+- **Universal Categories (Built-in + User-Created):**
+  - Built-in categories (`Place`, `Food`, `Drink`, `Product`, `Book`, `Other`) merged dynamically with **custom user-created workspace categories** persisted in `workspaces/{wsId}/categories/{categoryId}` (`type: 'score'`, custom icon, accent color, and preferred `defaultScoringMode`).
+  - Category filter bar (`All` + built-in + custom categories) added to `ScoresListScreen` across Workspace and Public feeds, with 100% backward compatibility for legacy Sprint 6 `Place` documents.
+- **3 Flexible Rating Styles (`ScoringMode`):**
+  - **Multi-Point Weighted Rubric (`rubric`):** Default for `Place` (`1.0–10.0` weighted criteria + `+ Add Criterion` + optional GPS photo).
+  - **5-Point Likert Scale (`likert`):** Default for `Food`, `Drink`, `Product`, `Book`, and `Other` (`1 Poor` → `5 Excellent`, normalized onto `2.0–10.0` with `★★★★★` star display).
+  - **Like / Dislike (`binary`):** Fast `👍 Liked` / `👎 Disliked` verdict selectable on any built-in or custom category.
+  - Adaptive `BrandedScoreCardWidget`, `PublicScoreShareScreen`, `ScoreMarkdownExporter`, `syncPublicScore` Cloud Function, and custom-category-safe `firestore.rules` (deployed live).
+- **Verification:** `flutter analyze` (0 issues), `flutter test` (**86/86 passed**), `cd functions && npm test` (**tsc 0 errors, 4/4 passed**), `firebase deploy --only firestore:rules` released live, and every alternative verified live on `Pixel_10`.
+
+| 1. Place + Weighted Rubric | 2. Built-in (`Drink`) + 5-Point Likert | 3. Create Custom Category (`Podcast`) | 4. Custom Category + Like / Dislike |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/sprint-08/01_happy_path_place_rubric.png" alt="Place Weighted Rubric" width="200" /> | <img src="docs/sprint-08/02_happy_path_likert.png" alt="Drink 5-Point Likert" width="200" /> | <img src="docs/sprint-08/03_happy_path_custom_category.png" alt="Create Custom Category" width="200" /> | <img src="docs/sprint-08/04_happy_path_like_dislike.png" alt="Custom Category Like Dislike" width="200" /> |
+
+| 5. Unified 3-Mode Feed & Category Filters | 6. Branded Card — 5-Point Likert (`Drink`) | 7. Branded Card — Like / Dislike (`Podcast`) |
+| :---: | :---: | :---: |
+| <img src="docs/sprint-08/05_scores_feed_all_modes.png" alt="Unified 3-Mode Feed" width="220" /> | <img src="docs/sprint-08/06_branded_card_likert.png" alt="Branded Likert Card" width="220" /> | <img src="docs/sprint-08/07_branded_card_like_dislike.png" alt="Branded Like Dislike Card" width="220" /> |
+
+---
 
 ### Sprint 7 (Final Sprint) — Attention Center, Workspace Audit Trail & Cloud Functions 2nd Gen (Spark-Safe)
 - **Flutter Attention Center & Deep-Link Router (`lib/features/attention_center/`):**

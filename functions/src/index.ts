@@ -76,6 +76,13 @@ export const syncPublicScore = onDocumentWritten(
       scoreId,
       workspaceId: wsId,
       title: after?.title || "",
+      categoryId: after?.categoryId || "place",
+      categoryLabel: after?.categoryLabel || "Place",
+      categoryIcon: after?.categoryIcon || "place",
+      scoringMode: after?.scoringMode || "rubric",
+      likertValue:
+        typeof after?.likertValue === "number" ? after.likertValue : null,
+      isLiked: typeof after?.isLiked === "boolean" ? after.isLiked : null,
       overallScore: after?.overallScore || 5.0,
       photoUrl: after?.photoWatermarkedUrl || after?.photoCleanUrl || "",
       ratings: after?.ratings || {},

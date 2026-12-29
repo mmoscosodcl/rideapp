@@ -25,6 +25,12 @@ final class ScoresCleared extends ScoresEvent {
 final class ScoreCreateRequested extends ScoresEvent {
   const ScoreCreateRequested({
     required this.title,
+    this.categoryId = ScoreCategoryEntity.placeId,
+    this.categoryLabel = 'Place',
+    this.categoryIcon = 'place',
+    this.scoringMode = ScoringMode.rubric,
+    this.likertValue,
+    this.isLiked,
     required this.overallScore,
     required this.ratings,
     required this.weights,
@@ -38,6 +44,12 @@ final class ScoreCreateRequested extends ScoresEvent {
   });
 
   final String title;
+  final String categoryId;
+  final String categoryLabel;
+  final String categoryIcon;
+  final ScoringMode scoringMode;
+  final int? likertValue;
+  final bool? isLiked;
   final double overallScore;
   final Map<String, double> ratings;
   final Map<String, double> weights;
@@ -52,6 +64,12 @@ final class ScoreCreateRequested extends ScoresEvent {
   @override
   List<Object?> get props => [
         title,
+        categoryId,
+        categoryLabel,
+        categoryIcon,
+        scoringMode,
+        likertValue,
+        isLiked,
         overallScore,
         ratings,
         weights,
@@ -63,6 +81,41 @@ final class ScoreCreateRequested extends ScoresEvent {
         authorDisplayName,
         actorUid,
       ];
+}
+
+final class ScoreCategoryCreateRequested extends ScoresEvent {
+  const ScoreCategoryCreateRequested({
+    required this.name,
+    required this.icon,
+    required this.colorHex,
+    required this.defaultScoringMode,
+    required this.actorUid,
+  });
+
+  final String name;
+  final String icon;
+  final String colorHex;
+  final ScoringMode defaultScoringMode;
+  final String actorUid;
+
+  @override
+  List<Object?> get props => [
+        name,
+        icon,
+        colorHex,
+        defaultScoringMode,
+        actorUid,
+      ];
+}
+
+final class ScoresCategoryFilterChanged extends ScoresEvent {
+  const ScoresCategoryFilterChanged(this.categoryId);
+
+  /// `null` means show all categories.
+  final String? categoryId;
+
+  @override
+  List<Object?> get props => [categoryId];
 }
 
 final class ScoreSoftDeleted extends ScoresEvent {
@@ -98,6 +151,15 @@ final class ScoresPublicListUpdated extends ScoresEvent {
 
   @override
   List<Object?> get props => [scores];
+}
+
+final class ScoresCustomCategoriesUpdated extends ScoresEvent {
+  const ScoresCustomCategoriesUpdated(this.categories);
+
+  final List<ScoreCategoryEntity> categories;
+
+  @override
+  List<Object?> get props => [categories];
 }
 
 final class ScoresStreamFailed extends ScoresEvent {

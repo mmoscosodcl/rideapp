@@ -163,6 +163,9 @@ void main() {
         .thenAnswer((_) => Stream<List<ScoreEntity>>.value(const []));
     when(() => scoresRepo.watchPublicScores())
         .thenAnswer((_) => Stream<List<ScoreEntity>>.value(const []));
+    when(() => scoresRepo.watchWorkspaceScoreCategories(any())).thenAnswer(
+      (_) => Stream<List<ScoreCategoryEntity>>.value(const []),
+    );
     when(() => attentionRepo.watchNotifications(any()))
         .thenAnswer((_) => Stream<List<NotificationItemEntity>>.value(const []));
     when(() => attentionRepo.watchServerAuditLogs(any()))

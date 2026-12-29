@@ -669,6 +669,112 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profilePreferencesSaved => 'Preferences saved to Cloud Firestore.';
 
   @override
+  String get scoresCategorySectionTitle => 'What are you scoring?';
+
+  @override
+  String get scoresCategoryPlace => 'Place';
+
+  @override
+  String get scoresCategoryFood => 'Food';
+
+  @override
+  String get scoresCategoryDrink => 'Drink';
+
+  @override
+  String get scoresCategoryProduct => 'Product';
+
+  @override
+  String get scoresCategoryBook => 'Book';
+
+  @override
+  String get scoresCategoryOther => 'Other';
+
+  @override
+  String get scoresCategoryAll => 'All';
+
+  @override
+  String get scoresCategoryNewChip => 'New';
+
+  @override
+  String get scoresCategoryCreateTitle => 'Create Score Category';
+
+  @override
+  String get scoresCategoryNameLabel =>
+      'Category name (e.g. Podcast, Coffee Gear)';
+
+  @override
+  String get scoresCategoryNameError => 'Enter a category name.';
+
+  @override
+  String get scoresCategoryIconLabel => 'Icon';
+
+  @override
+  String get scoresCategoryColorLabel => 'Accent color';
+
+  @override
+  String get scoresCategoryDefaultModeLabel => 'Default rating style';
+
+  @override
+  String get scoresCategorySavedMessage =>
+      'Custom category saved to Cloud Firestore.';
+
+  @override
+  String get scoresModeLabel => 'Rating Style';
+
+  @override
+  String get scoresModeRubric => 'Rubric';
+
+  @override
+  String get scoresModeLikert => 'Likert 1–5';
+
+  @override
+  String get scoresModeBinary => 'Like / Dislike';
+
+  @override
+  String get scoresLikertSectionTitle => 'How would you rate it?';
+
+  @override
+  String get scoresLikert1 => 'Poor';
+
+  @override
+  String get scoresLikert2 => 'Fair';
+
+  @override
+  String get scoresLikert3 => 'Good';
+
+  @override
+  String get scoresLikert4 => 'Very Good';
+
+  @override
+  String get scoresLikert5 => 'Excellent';
+
+  @override
+  String get scoresBinarySectionTitle => 'Your verdict';
+
+  @override
+  String get scoresBinaryLike => 'Like';
+
+  @override
+  String get scoresBinaryDislike => 'Dislike';
+
+  @override
+  String get scoresBinaryLikedBadge => 'Liked';
+
+  @override
+  String get scoresBinaryDislikedBadge => 'Disliked';
+
+  @override
+  String get scoresAddCriterionAction => 'Add Criterion';
+
+  @override
+  String get scoresCriterionNameLabel =>
+      'Criterion name (e.g. Atmosphere, Value)';
+
+  @override
+  String get scoresOptionalPhotoHint =>
+      'Optional — attach a photo or GPS stamp';
+
+  @override
   String get profileEditTitle => 'Edit Profile';
 
   @override

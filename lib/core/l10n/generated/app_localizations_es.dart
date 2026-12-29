@@ -673,6 +673,113 @@ class AppLocalizationsEs extends AppLocalizations {
       'Preferencias guardadas en Cloud Firestore.';
 
   @override
+  String get scoresCategorySectionTitle => '¿Qué estás calificando?';
+
+  @override
+  String get scoresCategoryPlace => 'Lugar';
+
+  @override
+  String get scoresCategoryFood => 'Comida';
+
+  @override
+  String get scoresCategoryDrink => 'Bebida';
+
+  @override
+  String get scoresCategoryProduct => 'Producto';
+
+  @override
+  String get scoresCategoryBook => 'Libro';
+
+  @override
+  String get scoresCategoryOther => 'Otro';
+
+  @override
+  String get scoresCategoryAll => 'Todos';
+
+  @override
+  String get scoresCategoryNewChip => 'Nueva';
+
+  @override
+  String get scoresCategoryCreateTitle => 'Crear categoría de reseña';
+
+  @override
+  String get scoresCategoryNameLabel =>
+      'Nombre de categoría (ej. Podcast, Café)';
+
+  @override
+  String get scoresCategoryNameError => 'Ingresa un nombre para la categoría.';
+
+  @override
+  String get scoresCategoryIconLabel => 'Ícono';
+
+  @override
+  String get scoresCategoryColorLabel => 'Color';
+
+  @override
+  String get scoresCategoryDefaultModeLabel =>
+      'Tipo de calificación por defecto';
+
+  @override
+  String get scoresCategorySavedMessage =>
+      'Categoría personalizada guardada en Cloud Firestore.';
+
+  @override
+  String get scoresModeLabel => 'Estilo de calificación';
+
+  @override
+  String get scoresModeRubric => 'Rúbrica';
+
+  @override
+  String get scoresModeLikert => 'Likert 1–5';
+
+  @override
+  String get scoresModeBinary => 'Me gusta / No';
+
+  @override
+  String get scoresLikertSectionTitle => '¿Cómo lo calificarías?';
+
+  @override
+  String get scoresLikert1 => 'Muy malo';
+
+  @override
+  String get scoresLikert2 => 'Regular';
+
+  @override
+  String get scoresLikert3 => 'Bueno';
+
+  @override
+  String get scoresLikert4 => 'Muy bueno';
+
+  @override
+  String get scoresLikert5 => 'Excelente';
+
+  @override
+  String get scoresBinarySectionTitle => 'Tu veredicto';
+
+  @override
+  String get scoresBinaryLike => 'Me gusta';
+
+  @override
+  String get scoresBinaryDislike => 'No me gusta';
+
+  @override
+  String get scoresBinaryLikedBadge => 'Me gustó';
+
+  @override
+  String get scoresBinaryDislikedBadge => 'No me gustó';
+
+  @override
+  String get scoresAddCriterionAction => 'Agregar criterio';
+
+  @override
+  String get scoresCriterionNameLabel =>
+      'Nombre del criterio (ej. Ambiente, Precio)';
+
+  @override
+  String get scoresOptionalPhotoHint =>
+      'Opcional — adjunta una foto o sello GPS';
+
+  @override
   String get profileEditTitle => 'Editar Perfil';
 
   @override

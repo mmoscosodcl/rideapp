@@ -58,5 +58,79 @@ void main() {
       expect(md, isNot(contains('**Location:**')));
       expect(md, isNot(contains('/s/sc-priv')));
     });
+
+    test('exports 5-point Likert score cleanly without rubric breakdown', () {
+      const score = ScoreEntity(
+        id: 'sc-drink',
+        workspaceId: 'ws-andes',
+        title: 'Ethiopian Pour-Over',
+        categoryId: ScoreCategoryEntity.drinkId,
+        categoryLabel: 'Drink',
+        categoryIcon: 'local_bar',
+        scoringMode: ScoringMode.likert,
+        likertValue: 4,
+        overallScore: 8.0,
+        ratings: {'likert': 8.0},
+        weights: {'likert': 1.0},
+        review: 'Bright jasmine notes and silky finish.',
+        visibility: ScoreVisibility.public,
+        authorDisplayName: 'Manuel Rider',
+        createdBy: 'u1',
+        updatedBy: 'u1',
+      );
+
+      final md = ScoreMarkdownExporter.export(score);
+      expect(md, contains('# Ethiopian Pour-Over'));
+      expect(md, contains('**Category:** Drink'));
+      expect(md, contains('**Rating:** ★★★★☆ 4 / 5 — Very Good'));
+      expect(md, isNot(contains('## Category Breakdown')));
+    });
+
+    test('exports Like / Dislike verdict with user-created custom category name', () {
+      const liked = ScoreEntity(
+        id: 'sc-pod',
+        workspaceId: 'ws-andes',
+        title: 'Acquired Podcast — TSMC Episode',
+        categoryId: 'custom_podcast_1',
+        categoryLabel: 'Podcast',
+        categoryIcon: 'podcasts',
+        scoringMode: ScoringMode.binary,
+        isLiked: true,
+        overallScore: 10.0,
+        ratings: {'reaction': 10.0},
+        weights: {'reaction': 1.0},
+        visibility: ScoreVisibility.group,
+        authorDisplayName: 'Manuel Rider',
+        createdBy: 'u1',
+        updatedBy: 'u1',
+      );
+
+      final disliked = ScoreEntity(
+        id: 'sc-pod-2',
+        workspaceId: 'ws-andes',
+        title: 'Boring Ad-Heavy Show',
+        categoryId: 'custom_podcast_1',
+        categoryLabel: 'Podcast',
+        categoryIcon: 'podcasts',
+        scoringMode: ScoringMode.binary,
+        isLiked: false,
+        overallScore: 1.0,
+        ratings: {'reaction': 1.0},
+        weights: {'reaction': 1.0},
+        visibility: ScoreVisibility.private,
+        authorDisplayName: 'Manuel Rider',
+        createdBy: 'u1',
+        updatedBy: 'u1',
+      );
+
+      final likedMd = ScoreMarkdownExporter.export(liked);
+      expect(likedMd, contains('**Category:** Podcast'));
+      expect(likedMd, contains('**Verdict:** 👍 Liked'));
+      expect(likedMd, isNot(contains('## Category Breakdown')));
+
+      final dislikedMd = ScoreMarkdownExporter.export(disliked);
+      expect(dislikedMd, contains('**Category:** Podcast'));
+      expect(dislikedMd, contains('**Verdict:** 👎 Disliked'));
+    });
   });
 }

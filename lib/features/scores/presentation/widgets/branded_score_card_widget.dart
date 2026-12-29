@@ -10,10 +10,12 @@ import 'package:rideapp/features/auth/domain/entities/user_preferences.dart';
 import 'package:rideapp/features/media_gps/presentation/widgets/watermarked_photo_frame.dart';
 import 'package:rideapp/features/scores/domain/entities/score_entity.dart';
 import 'package:rideapp/features/scores/domain/services/score_markdown_exporter.dart';
+import 'package:rideapp/features/scores/domain/services/weighted_score_calculator.dart';
+import 'package:rideapp/features/scores/presentation/widgets/score_category_ui_helper.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// Branded Score Card designed for both in-app display and rasterized PNG sharing
-/// (Blueprint Section 2.D).
+/// (Blueprint Section 2.D + Sprint 8 "Score Everything" 3-mode support).
 class BrandedScoreCardWidget extends StatelessWidget {
   const BrandedScoreCardWidget({
     super.key,
@@ -58,9 +60,9 @@ class BrandedScoreCardWidget extends StatelessWidget {
           ],
         ),
       ),
-      child: const Center(
+      child: Center(
         child: Icon(
-          Icons.route_rounded,
+          scoreCategoryIconData(score.categoryIcon),
           size: 64,
           color: Colors.white54,
         ),
@@ -68,13 +70,264 @@ class BrandedScoreCardWidget extends StatelessWidget {
     );
   }
 
+  Widget _buildTopRightBadge() {
+    switch (score.scoringMode) {
+      case ScoringMode.rubric:
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.amber.shade600,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.star_rounded,
+                size: 18,
+                color: Color(0xFF101828),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                score.overallScore.toStringAsFixed(1),
+                style: const TextStyle(
+                  color: Color(0xFF101828),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const Text(
+                ' / 10',
+                style: TextStyle(
+                  color: Color(0xFF101828),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        );
+      case ScoringMode.likert:
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.amber.shade600,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(
+                Icons.star_rounded,
+                size: 18,
+                color: Color(0xFF101828),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                '${score.effectiveLikertValue}',
+                style: const TextStyle(
+                  color: Color(0xFF101828),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const Text(
+                ' / 5',
+                style: TextStyle(
+                  color: Color(0xFF101828),
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        );
+      case ScoringMode.binary:
+        final liked = score.effectiveIsLiked;
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: liked ? const Color(0xFF16A34A) : const Color(0xFFE11D48),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                liked ? Icons.thumb_up_rounded : Icons.thumb_down_rounded,
+                size: 16,
+                color: Colors.white,
+              ),
+              const SizedBox(width: 5),
+              Text(
+                liked ? 'LIKED' : 'DISLIKED',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 0.4,
+                ),
+              ),
+            ],
+          ),
+        );
+    }
+  }
+
+  Widget _buildRatingBody(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    switch (score.scoringMode) {
+      case ScoringMode.rubric:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: score.ratings.entries.map((entry) {
+            final label = ScoreEntity.formatCriterionLabel(entry.key);
+            final weight = score.weights[entry.key] ?? 1.0;
+            final value = entry.value.clamp(1.0, 10.0);
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '$label (${weight.toStringAsFixed(1)}x)',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.90),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        value.toStringAsFixed(1),
+                        style: const TextStyle(
+                          color: Colors.amber,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      value: value / 10.0,
+                      minHeight: 6,
+                      color: Colors.amber.shade500,
+                      backgroundColor: Colors.white.withValues(alpha: 0.14),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
+        );
+
+      case ScoringMode.likert:
+        final lv = score.effectiveLikertValue;
+        final label = localizedLikertLabel(l10n, lv);
+        final stars = WeightedScoreCalculator.likertStars(lv);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  stars,
+                  style: const TextStyle(
+                    color: Colors.amber,
+                    fontSize: 18,
+                    letterSpacing: 2,
+                  ),
+                ),
+                Text(
+                  '$lv / 5 • $label',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: List<Widget>.generate(5, (i) {
+                final filled = i < lv;
+                return Expanded(
+                  child: Container(
+                    height: 8,
+                    margin: EdgeInsets.only(right: i < 4 ? 6 : 0),
+                    decoration: BoxDecoration(
+                      color: filled
+                          ? Colors.amber.shade500
+                          : Colors.white.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                );
+              }),
+            ),
+            const SizedBox(height: 4),
+          ],
+        );
+
+      case ScoringMode.binary:
+        final liked = score.effectiveIsLiked;
+        final accent =
+            liked ? const Color(0xFF22C55E) : const Color(0xFFF43F5E);
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            color: accent.withValues(alpha: 0.18),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: accent.withValues(alpha: 0.6)),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                liked ? Icons.thumb_up_rounded : Icons.thumb_down_rounded,
+                color: accent,
+                size: 24,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  liked
+                      ? '${l10n.scoresBinaryLikedBadge} • ${l10n.scoresModeBinary}'
+                      : '${l10n.scoresBinaryDislikedBadge} • ${l10n.scoresModeBinary}',
+                  style: TextStyle(
+                    color: accent,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final loc = score.location;
     final showLocation = loc != null &&
         loc.privacy != GpsPrivacy.stripped &&
         ((loc.addressText?.isNotEmpty ?? false) || loc.hasCoordinates);
+    final categoryLabel = localizedCategoryLabel(
+      l10n,
+      categoryId: score.categoryId,
+      fallbackLabel: score.effectiveCategoryLabel,
+    );
 
     final cardContent = Container(
       decoration: BoxDecoration(
@@ -116,80 +369,52 @@ class BrandedScoreCardWidget extends StatelessWidget {
                 Positioned(
                   top: 12,
                   left: 14,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.65),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.25),
+                  right: 128,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
                       ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.route_rounded,
-                          size: 14,
-                          color: Colors.amber,
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.65),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.25),
                         ),
-                        const SizedBox(width: 5),
-                        Text(
-                          '${AppConstants.appName} • ${score.visibility.firestoreValue.toUpperCase()}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.5,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            scoreCategoryIconData(score.categoryIcon),
+                            size: 14,
+                            color: Colors.amber,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 5),
+                          Flexible(
+                            child: Text(
+                              '${AppConstants.appName} • ${categoryLabel.toUpperCase()}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.4,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
                 Positioned(
                   top: 12,
                   right: 14,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.amber.shade600,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.star_rounded,
-                          size: 18,
-                          color: Color(0xFF101828),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          score.overallScore.toStringAsFixed(1),
-                          style: const TextStyle(
-                            color: Color(0xFF101828),
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        const Text(
-                          ' / 10',
-                          style: TextStyle(
-                            color: Color(0xFF101828),
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  child: _buildTopRightBadge(),
                 ),
                 Positioned(
                   left: 16,
@@ -252,54 +477,9 @@ class BrandedScoreCardWidget extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                 ],
-                ...score.ratings.entries.map((entry) {
-                  final label = ScoreEntity.formatCriterionLabel(entry.key);
-                  final weight = score.weights[entry.key] ?? 1.0;
-                  final value = entry.value.clamp(1.0, 10.0);
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                '$label (${weight.toStringAsFixed(1)}x)',
-                                style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.90),
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ),
-                            Text(
-                              value.toStringAsFixed(1),
-                              style: const TextStyle(
-                                color: Colors.amber,
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
-                          child: LinearProgressIndicator(
-                            value: value / 10.0,
-                            minHeight: 6,
-                            color: Colors.amber.shade500,
-                            backgroundColor: Colors.white.withValues(alpha: 0.14),
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }),
+                _buildRatingBody(context),
                 if (score.review != null && score.review!.trim().isNotEmpty) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 10),
                   Text(
                     '"${score.review!.trim()}"',
                     maxLines: 3,
@@ -311,7 +491,7 @@ class BrandedScoreCardWidget extends StatelessWidget {
                     ),
                   ),
                 ],
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 Divider(color: Colors.white.withValues(alpha: 0.14), height: 1),
                 const SizedBox(height: 8),
                 Row(
@@ -397,7 +577,8 @@ class _BrandedScoreShareSheetState extends State<BrandedScoreShareSheet> {
       await Share.shareXFiles(
         [XFile(outFile.path, mimeType: 'image/png')],
         text: ScoreMarkdownExporter.export(widget.score),
-        subject: '${widget.score.title} — ${widget.score.overallScore.toStringAsFixed(1)}/10',
+        subject:
+            '${widget.score.title} — ${widget.score.overallScore.toStringAsFixed(1)}/10',
       );
     } catch (e) {
       if (!mounted) return;

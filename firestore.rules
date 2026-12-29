@@ -86,8 +86,9 @@ rules_version = '2';
 //
 //    3c. Subcollection: workspaces/{wsId}/categories/{categoryId}
 //        Fields: id (== categoryId), workspaceId (optional == wsId), name (1..60), icon (1..64),
-//          colorHex (#RRGGBB or #AARRGGBB), type (optional enum), isDefault (optional bool),
-//          isArchived (optional bool), sortOrder (optional int 0..10000),
+//          colorHex (#RRGGBB or #AARRGGBB), type (optional enum),
+//          defaultScoringMode (optional nullable enum: 'rubric' | 'likert' | 'binary'),
+//          isDefault (optional bool), isArchived (optional bool), sortOrder (optional int 0..10000),
 //          createdBy, createdAt, updatedBy (optional), updatedAt (optional),
 //          isDeleted (optional bool), deletedBy (optional), deletedAt (optional), version (optional int)
 //        Access: Member read; owner/admin/editor create & update (+ owner bootstrap batch create); delete denied.
@@ -121,6 +122,12 @@ rules_version = '2';
 //            photoWatermarkedUrl (optional nullable string 0..1000; local path or https URL),
 //            location (optional nullable map with strict keys: lat, lng, accuracy, altitude, geohash, addressText, privacy),
 //            authorDisplayName (optional nullable string 0..100),
+//            categoryId (optional nullable string 1..128),
+//            categoryLabel (optional nullable string 1..60),
+//            categoryIcon (optional nullable string 1..64),
+//            scoringMode (optional nullable enum: 'rubric' | 'likert' | 'binary'),
+//            likertValue (optional nullable int 1..5),
+//            isLiked (optional nullable bool),
 //            + embedded operational metadata (createdBy, createdAt, updatedBy, updatedAt,
 //              deletedBy, deletedAt, isDeleted, version).
 //        Access: Member read; owner/admin/editor create & update with optimistic locking; delete denied.
@@ -273,6 +280,14 @@ service cloud.firestore {
       return !(field in data) ||
         data[field] == null ||
         data[field] is bool;
+    }
+
+    // Validate optional scoring mode enum ('rubric' | 'likert' | 'binary')
+    function isValidOptionalScoringMode(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        (data[field] is string &&
+          data[field] in ['rubric', 'likert', 'binary']);
     }
 
     // Validate optional timestamp
@@ -761,6 +776,7 @@ service cloud.firestore {
           'icon',
           'colorHex',
           'type',
+          'defaultScoringMode',
           'isDefault',
           'isArchived',
           'sortOrder',
@@ -791,6 +807,7 @@ service cloud.firestore {
         (!('type' in data) ||
           data.type == null ||
           (data.type is string && data.type in ['expense', 'note', 'score', 'general'])) &&
+        isValidOptionalScoringMode(data, 'defaultScoringMode') &&
         isValidOptionalBool(data, 'isDefault') &&
         isValidOptionalBool(data, 'isArchived') &&
         isValidOptionalInt(data, 'sortOrder', 0, 10000) &&
@@ -971,6 +988,16 @@ service cloud.firestore {
         isValidOptionalString(data, 'authorDisplayName', 0, 100);
     }
 
+    // Validate optional Sprint 8 category & multi-mode scoring fields on `scores/{scoreId}`
+    function isValidScoreCategoryAndMode(data) {
+      return isValidOptionalString(data, 'categoryId', 1, 128) &&
+        isValidOptionalString(data, 'categoryLabel', 1, 60) &&
+        isValidOptionalString(data, 'categoryIcon', 1, 64) &&
+        isValidOptionalScoringMode(data, 'scoringMode') &&
+        isValidOptionalInt(data, 'likertValue', 1, 5) &&
+        isValidOptionalBool(data, 'isLiked');
+    }
+
     // Validate optional Blueprint Section 3 `location` map on `workspaces/{wsId}/scores/{scoreId}`
     function isValidScoreLocation(loc) {
       return loc == null ||
@@ -1011,6 +1038,12 @@ service cloud.firestore {
           'photoWatermarkedUrl',
           'location',
           'authorDisplayName',
+          'categoryId',
+          'categoryLabel',
+          'categoryIcon',
+          'scoringMode',
+          'likertValue',
+          'isLiked',
           'createdBy',
           'createdAt',
           'updatedBy',
@@ -1031,6 +1064,7 @@ service cloud.firestore {
         isValidScoreCore(data, wsId, scoreId) &&
         isValidScoreContent(data) &&
         isValidScoreMediaAndAuthor(data) &&
+        isValidScoreCategoryAndMode(data) &&
         (!('location' in data) || isValidScoreLocation(data.location)) &&
         isValidEmbeddedFields(data);
     }

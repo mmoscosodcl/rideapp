@@ -1376,6 +1376,210 @@ abstract class AppLocalizations {
   /// **'Preferences saved to Cloud Firestore.'**
   String get profilePreferencesSaved;
 
+  /// No description provided for @scoresCategorySectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you scoring?'**
+  String get scoresCategorySectionTitle;
+
+  /// No description provided for @scoresCategoryPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'Place'**
+  String get scoresCategoryPlace;
+
+  /// No description provided for @scoresCategoryFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Food'**
+  String get scoresCategoryFood;
+
+  /// No description provided for @scoresCategoryDrink.
+  ///
+  /// In en, this message translates to:
+  /// **'Drink'**
+  String get scoresCategoryDrink;
+
+  /// No description provided for @scoresCategoryProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get scoresCategoryProduct;
+
+  /// No description provided for @scoresCategoryBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get scoresCategoryBook;
+
+  /// No description provided for @scoresCategoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get scoresCategoryOther;
+
+  /// No description provided for @scoresCategoryAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get scoresCategoryAll;
+
+  /// No description provided for @scoresCategoryNewChip.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get scoresCategoryNewChip;
+
+  /// No description provided for @scoresCategoryCreateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Score Category'**
+  String get scoresCategoryCreateTitle;
+
+  /// No description provided for @scoresCategoryNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category name (e.g. Podcast, Coffee Gear)'**
+  String get scoresCategoryNameLabel;
+
+  /// No description provided for @scoresCategoryNameError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a category name.'**
+  String get scoresCategoryNameError;
+
+  /// No description provided for @scoresCategoryIconLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get scoresCategoryIconLabel;
+
+  /// No description provided for @scoresCategoryColorLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent color'**
+  String get scoresCategoryColorLabel;
+
+  /// No description provided for @scoresCategoryDefaultModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Default rating style'**
+  String get scoresCategoryDefaultModeLabel;
+
+  /// No description provided for @scoresCategorySavedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom category saved to Cloud Firestore.'**
+  String get scoresCategorySavedMessage;
+
+  /// No description provided for @scoresModeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Rating Style'**
+  String get scoresModeLabel;
+
+  /// No description provided for @scoresModeRubric.
+  ///
+  /// In en, this message translates to:
+  /// **'Rubric'**
+  String get scoresModeRubric;
+
+  /// No description provided for @scoresModeLikert.
+  ///
+  /// In en, this message translates to:
+  /// **'Likert 1–5'**
+  String get scoresModeLikert;
+
+  /// No description provided for @scoresModeBinary.
+  ///
+  /// In en, this message translates to:
+  /// **'Like / Dislike'**
+  String get scoresModeBinary;
+
+  /// No description provided for @scoresLikertSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How would you rate it?'**
+  String get scoresLikertSectionTitle;
+
+  /// No description provided for @scoresLikert1.
+  ///
+  /// In en, this message translates to:
+  /// **'Poor'**
+  String get scoresLikert1;
+
+  /// No description provided for @scoresLikert2.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair'**
+  String get scoresLikert2;
+
+  /// No description provided for @scoresLikert3.
+  ///
+  /// In en, this message translates to:
+  /// **'Good'**
+  String get scoresLikert3;
+
+  /// No description provided for @scoresLikert4.
+  ///
+  /// In en, this message translates to:
+  /// **'Very Good'**
+  String get scoresLikert4;
+
+  /// No description provided for @scoresLikert5.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent'**
+  String get scoresLikert5;
+
+  /// No description provided for @scoresBinarySectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your verdict'**
+  String get scoresBinarySectionTitle;
+
+  /// No description provided for @scoresBinaryLike.
+  ///
+  /// In en, this message translates to:
+  /// **'Like'**
+  String get scoresBinaryLike;
+
+  /// No description provided for @scoresBinaryDislike.
+  ///
+  /// In en, this message translates to:
+  /// **'Dislike'**
+  String get scoresBinaryDislike;
+
+  /// No description provided for @scoresBinaryLikedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Liked'**
+  String get scoresBinaryLikedBadge;
+
+  /// No description provided for @scoresBinaryDislikedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Disliked'**
+  String get scoresBinaryDislikedBadge;
+
+  /// No description provided for @scoresAddCriterionAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Criterion'**
+  String get scoresAddCriterionAction;
+
+  /// No description provided for @scoresCriterionNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Criterion name (e.g. Atmosphere, Value)'**
+  String get scoresCriterionNameLabel;
+
+  /// No description provided for @scoresOptionalPhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional — attach a photo or GPS stamp'**
+  String get scoresOptionalPhotoHint;
+
   /// No description provided for @profileEditTitle.
   ///
   /// In en, this message translates to:

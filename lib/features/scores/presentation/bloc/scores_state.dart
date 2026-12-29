@@ -9,6 +9,9 @@ class ScoresState extends Equatable {
     this.workspaceId,
     this.workspaceScores = const <ScoreEntity>[],
     this.publicScores = const <ScoreEntity>[],
+    this.customCategories = const <ScoreCategoryEntity>[],
+    this.selectedCategoryFilter,
+    this.lastCreatedCategory,
     this.isSubmitting = false,
     this.errorMessage,
     this.successMessage,
@@ -18,25 +21,34 @@ class ScoresState extends Equatable {
   final String? workspaceId;
   final List<ScoreEntity> workspaceScores;
   final List<ScoreEntity> publicScores;
+  final List<ScoreCategoryEntity> customCategories;
+  final String? selectedCategoryFilter;
+  final ScoreCategoryEntity? lastCreatedCategory;
   final bool isSubmitting;
   final String? errorMessage;
   final String? successMessage;
 
-  /// Filters workspace scores respecting `private` visibility (author-only).
+  /// All available categories: built-in presets + user-created workspace categories.
+  List<ScoreCategoryEntity> get allCategories =>
+      ScoreCategoryEntity.mergeWithCustom(customCategories);
+
+  /// Filters workspace scores respecting `private` visibility (author-only)
+  /// and optional active category filter.
   List<ScoreEntity> visibleWorkspaceScores(String? currentUid) {
     return workspaceScores
         .where(
           (s) =>
               !s.isDeleted &&
               (s.visibility != ScoreVisibility.private ||
-                  s.createdBy == currentUid),
+                  s.createdBy == currentUid) &&
+              (selectedCategoryFilter == null ||
+                  s.categoryId == selectedCategoryFilter),
         )
         .toList(growable: false);
   }
 
   /// Combines globally synced `public_scores` with workspace scores marked
-  /// `visibility == public` (deduped by ID) so public previews work both
-  /// on Spark and once Sprint 7 Cloud Functions populate `public_scores`.
+  /// `visibility == public` (deduped by ID), respecting any category filter.
   List<ScoreEntity> get effectivePublicScores {
     final byId = <String, ScoreEntity>{};
     for (final s in publicScores) {
@@ -47,7 +59,13 @@ class ScoresState extends Equatable {
         byId.putIfAbsent(s.id, () => s);
       }
     }
-    final merged = byId.values.toList()
+    final merged = byId.values
+        .where(
+          (s) =>
+              selectedCategoryFilter == null ||
+              s.categoryId == selectedCategoryFilter,
+        )
+        .toList()
       ..sort(
         (a, b) => (b.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0))
             .compareTo(a.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0)),
@@ -56,11 +74,11 @@ class ScoresState extends Equatable {
   }
 
   ScoreEntity? findById(String scoreId) {
-    for (final s in effectivePublicScores) {
-      if (s.id == scoreId) return s;
+    for (final s in publicScores) {
+      if (s.id == scoreId && !s.isDeleted) return s;
     }
     for (final s in workspaceScores) {
-      if (s.id == scoreId) return s;
+      if (s.id == scoreId && !s.isDeleted) return s;
     }
     return null;
   }
@@ -71,6 +89,11 @@ class ScoresState extends Equatable {
     bool clearWorkspaceId = false,
     List<ScoreEntity>? workspaceScores,
     List<ScoreEntity>? publicScores,
+    List<ScoreCategoryEntity>? customCategories,
+    String? selectedCategoryFilter,
+    bool clearCategoryFilter = false,
+    ScoreCategoryEntity? lastCreatedCategory,
+    bool clearLastCreatedCategory = false,
     bool? isSubmitting,
     String? errorMessage,
     bool clearError = false,
@@ -82,6 +105,13 @@ class ScoresState extends Equatable {
       workspaceId: clearWorkspaceId ? null : (workspaceId ?? this.workspaceId),
       workspaceScores: workspaceScores ?? this.workspaceScores,
       publicScores: publicScores ?? this.publicScores,
+      customCategories: customCategories ?? this.customCategories,
+      selectedCategoryFilter: clearCategoryFilter
+          ? null
+          : (selectedCategoryFilter ?? this.selectedCategoryFilter),
+      lastCreatedCategory: clearLastCreatedCategory
+          ? null
+          : (lastCreatedCategory ?? this.lastCreatedCategory),
       isSubmitting: isSubmitting ?? this.isSubmitting,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       successMessage:
@@ -95,6 +125,9 @@ class ScoresState extends Equatable {
         workspaceId,
         workspaceScores,
         publicScores,
+        customCategories,
+        selectedCategoryFilter,
+        lastCreatedCategory,
         isSubmitting,
         errorMessage,
         successMessage,

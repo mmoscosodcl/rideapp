@@ -45,5 +45,26 @@ void main() {
         throwsA(isA<ValidationFailure>()),
       );
     });
+
+    test('maps 5-point Likert values (1..5) onto 2.0..10.0 and formats stars/labels', () {
+      expect(WeightedScoreCalculator.likertToOverallScore(1), 2.0);
+      expect(WeightedScoreCalculator.likertToOverallScore(3), 6.0);
+      expect(WeightedScoreCalculator.likertToOverallScore(5), 10.0);
+      expect(WeightedScoreCalculator.likertStars(4), '★★★★☆');
+      expect(WeightedScoreCalculator.likertLabelEn(5), 'Excellent');
+      expect(
+        () => WeightedScoreCalculator.likertToOverallScore(0),
+        throwsA(isA<ValidationFailure>()),
+      );
+      expect(
+        () => WeightedScoreCalculator.likertToOverallScore(6),
+        throwsA(isA<ValidationFailure>()),
+      );
+    });
+
+    test('maps Like / Dislike verdicts onto 10.0 / 1.0', () {
+      expect(WeightedScoreCalculator.binaryToOverallScore(true), 10.0);
+      expect(WeightedScoreCalculator.binaryToOverallScore(false), 1.0);
+    });
   });
 }

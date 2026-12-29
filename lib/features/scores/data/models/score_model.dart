@@ -7,6 +7,12 @@ class ScoreModel extends ScoreEntity {
     required super.id,
     required super.workspaceId,
     required super.title,
+    super.categoryId,
+    super.categoryLabel,
+    super.categoryIcon,
+    super.scoringMode,
+    super.likertValue,
+    super.isLiked,
     required super.overallScore,
     required super.ratings,
     super.weights,
@@ -70,10 +76,29 @@ class ScoreModel extends ScoreEntity {
       location = SpatialMetadata.fromMap(Map<String, dynamic>.from(rawLoc));
     }
 
+    final categoryId = _nonEmpty(data['categoryId'] as String?) ??
+        ScoreCategoryEntity.placeId;
+    final builtIn = ScoreCategoryEntity.findBuiltInById(categoryId);
+    final categoryLabel = _nonEmpty(data['categoryLabel'] as String?) ??
+        builtIn?.name ??
+        ScoreEntity.formatCriterionLabel(categoryId);
+    final categoryIcon = _nonEmpty(data['categoryIcon'] as String?) ??
+        builtIn?.icon ??
+        'category';
+    final scoringMode = ScoringMode.fromString(data['scoringMode'] as String?);
+    final rawLikert = (data['likertValue'] as num?)?.toInt();
+    final rawLiked = data['isLiked'] as bool?;
+
     return ScoreModel(
       id: (data['id'] as String?) ?? id,
       workspaceId: (data['workspaceId'] as String?) ?? workspaceId,
       title: (data['title'] as String?) ?? '',
+      categoryId: categoryId,
+      categoryLabel: categoryLabel,
+      categoryIcon: categoryIcon,
+      scoringMode: scoringMode,
+      likertValue: rawLikert,
+      isLiked: rawLiked,
       overallScore: (data['overallScore'] as num?)?.toDouble() ?? 5.0,
       ratings: ratings,
       weights: weights,
@@ -100,6 +125,12 @@ class ScoreModel extends ScoreEntity {
       'id': id,
       'workspaceId': workspaceId,
       'title': title,
+      'categoryId': categoryId,
+      'categoryLabel': categoryLabel,
+      'categoryIcon': categoryIcon,
+      'scoringMode': scoringMode.firestoreValue,
+      'likertValue': scoringMode == ScoringMode.likert ? likertValue : null,
+      'isLiked': scoringMode == ScoringMode.binary ? isLiked : null,
       'overallScore': overallScore,
       'ratings': ratings,
       'weights': weights,
